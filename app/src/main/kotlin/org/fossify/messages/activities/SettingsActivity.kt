@@ -33,6 +33,8 @@ import org.fossify.messages.R
 import org.fossify.messages.databinding.ActivitySettingsBinding
 import org.fossify.messages.dialogs.ExportMessagesDialog
 import org.fossify.messages.extensions.config
+import org.fossify.messages.extensions.formatDelaySeconds
+import org.fossify.messages.extensions.getDelayRadioItems
 import org.fossify.messages.extensions.emptyMessagesRecycleBin
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.helpers.FILE_SIZE_100_KB
@@ -107,6 +109,8 @@ class SettingsActivity : SimpleActivity() {
         setupFontSize()
         setupShowCharacterCounter()
         setupUseSimpleCharacters()
+        setupSendDelay()
+        setupAutoReply()
         setupSendOnEnter()
         setupEnableDeliveryReports()
         setupSendLongMessageAsMMS()
@@ -260,6 +264,27 @@ class SettingsActivity : SimpleActivity() {
         settingsUseSimpleCharactersHolder.setOnClickListener {
             settingsUseSimpleCharacters.toggle()
             config.useSimpleCharacters = settingsUseSimpleCharacters.isChecked
+        }
+    }
+
+    private fun setupSendDelay() = binding.apply {
+        settingsSendDelay.text = formatDelaySeconds(config.sendDelaySeconds)
+        settingsSendDelayHolder.setOnClickListener {
+            RadioGroupDialog(this@SettingsActivity, getDelayRadioItems(), config.sendDelaySeconds) {
+                config.sendDelaySeconds = it as Int
+                settingsSendDelay.text = formatDelaySeconds(it)
+            }
+        }
+    }
+
+    private fun setupAutoReply() = binding.apply {
+        settingsAutoReply.text = if (config.autoReplyEnabled) {
+            config.autoReplyMessage
+        } else {
+            getString(R.string.auto_reply_rule_off)
+        }
+        settingsAutoReplyHolder.setOnClickListener {
+            startActivity(Intent(this@SettingsActivity, AutoReplyActivity::class.java))
         }
     }
 

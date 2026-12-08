@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Auto-reply -->
+    <string name="auto_reply">Auto-reply</string>
+    <string name="auto_reply_enable">Auto-reply to incoming messages</string>
+    <string name="auto_reply_message">Reply message</string>
+    <string name="auto_reply_message_not_set">Not set, tap to write one</string>
+    <string name="auto_reply_message_hint">e.g. I\'m driving, I\'ll text you back soon.</string>
+    <string name="auto_reply_contacts_only">Only reply to my contacts</string>
+    <string name="auto_reply_cooldown">Reply to the same person at most</string>
+    <string name="auto_reply_cooldown_every">Once a minute</string>
+    <string name="auto_reply_cooldown_minutes">Once every %d minutes</string>
+    <string name="auto_reply_cooldown_hours">Once every %d hours</string>
+    <string name="auto_reply_delay">Wait before replying</string>
+    <string name="auto_reply_global_section">Applies to all conversations</string>
+    <string name="auto_reply_per_conversation_section">Per-conversation rules</string>
+    <string name="auto_reply_per_conversation_info">A conversation rule overrides the global one. A custom reply is sent even when the global auto-reply is off.</string>
+    <string name="auto_reply_add_rule">Add a conversation rule</string>
+    <string name="auto_reply_no_rules">No conversation rules yet</string>
+    <string name="auto_reply_for_conversation">Auto-reply for this conversation</string>
+    <string name="auto_reply_mode_global">Follow the global setting</string>
+    <string name="auto_reply_mode_custom">Use a custom reply</string>
+    <string name="auto_reply_mode_off">Never auto-reply here</string>
+    <string name="auto_reply_rule_off">Auto-reply off</string>
+    <string name="auto_reply_rule_custom">Custom: %s</string>
+    <string name="auto_reply_needs_message">Write a reply message first</string>
+    <string name="auto_reply_safety_note">Short codes and named senders (banks, carriers, verification codes) never get an auto-reply.</string>
+    <string name="auto_reply_active">Auto-reply is on</string>
+
+    <!-- Send delay -->
+    <string name="send_delay">Delay before sending</string>
+    <string name="send_delay_off">Off, send right away</string>
+    <string name="seconds_value">%d seconds</string>
+    <string name="one_second">1 second</string>
+    <string name="sending_in">Sending in %d s</string>
+    <string name="undo_send">Undo</string>
+
+    <!-- Search -->
+    <string name="advanced_search">Search messages</string>
+    <string name="search_in_conversation">Search this conversation</string>
+    <string name="search_in_title">Search in %s</string>
+    <string name="search_keyword_hint">Keyword (optional)</string>
+    <string name="search_from">From</string>
+    <string name="search_to">To</string>
+    <string name="search_any_time">Any time</string>
+    <string name="search_clear_dates">Clear dates</string>
+    <string name="search_results_count">%d results</string>
+    <string name="search_enter_criteria">Type a keyword or pick a date range</string>
+    <string name="search_no_results">No messages found</string>
+    <string name="search_today">Today</string>
+    <string name="search_last_7_days">Last 7 days</string>
+    <string name="search_last_30_days">Last 30 days</string>
+
+    <!-- Scheduled / broadcast -->
+    <string name="scheduled_messages">Scheduled messages</string>
+    <string name="no_scheduled_messages">No scheduled messages</string>
+    <string name="new_broadcast">Message several conversations</string>
+    <string name="broadcast_title">Send to multiple conversations</string>
+    <string name="broadcast_select_all">Select all</string>
+    <string name="broadcast_selected">%d selected</string>
+    <string name="broadcast_message_hint">Message</string>
+    <string name="broadcast_send_now">Send now</string>
+    <string name="broadcast_schedule">Schedule</string>
+    <string name="broadcast_pick_conversations">Pick at least one conversation</string>
+    <string name="broadcast_empty_message">Type a message first</string>
+    <string name="broadcast_scheduled_done">Scheduled for %d conversations</string>
+    <string name="broadcast_sent_done">Sending to %d conversations</string>
+    <string name="broadcast_confirm_send">Send this message to %d conversations now?</string>
+    <string name="cancel_scheduled_message_confirm">Cancel this scheduled message?</string>
+    <string name="scheduled_for">Scheduled for %s</string>
+</resources>

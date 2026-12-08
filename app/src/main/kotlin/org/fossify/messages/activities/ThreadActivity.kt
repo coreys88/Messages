@@ -54,6 +54,7 @@ import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.addBlockedNumber
+import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
@@ -170,6 +171,8 @@ import org.fossify.messages.helpers.PICK_SAVE_DIR_INTENT
 import org.fossify.messages.helpers.PICK_SAVE_FILE_INTENT
 import org.fossify.messages.helpers.PICK_VIDEO_INTENT
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
+import org.fossify.messages.helpers.SEARCH_THREAD_TITLE
+import org.fossify.messages.dialogs.AutoReplyThreadDialog
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.THREAD_ID
@@ -314,6 +317,8 @@ class ThreadActivity : SimpleActivity() {
 
     override fun onPause() {
         super.onPause()
+        // leaving the conversation during a send delay sends the message right away
+        flushDelayedSend()
         saveDraftMessage()
         bus?.post(Events.RefreshConversations())
         isActivityVisible = false
@@ -371,6 +376,9 @@ class ThreadActivity : SimpleActivity() {
                 participants.size == 1 && !isSpecialNumber() && !isRecycleBin
             findItem(R.id.manage_people).isVisible = !isSpecialNumber() && !isRecycleBin
             findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty() && !isRecycleBin
+            findItem(R.id.search_in_conversation).isVisible = threadItems.isNotEmpty() && !isRecycleBin
+            findItem(R.id.auto_reply_conversation).isVisible =
+                participants.size == 1 && !isSpecialNumber() && !isRecycleBin && conversation != null
 
             // allow saving number in cases when we don't have it stored yet
             findItem(R.id.add_number_to_contact).isVisible =
@@ -401,6 +409,12 @@ class ThreadActivity : SimpleActivity() {
             R.id.dial_number -> dialNumber()
             R.id.manage_people -> managePeople()
             R.id.mark_as_unread -> markAsUnread()
+            R.id.search_in_conversation -> launchSearchInConversation()
+            R.id.auto_reply_conversation -> AutoReplyThreadDialog(
+                activity = this,
+                threadId = threadId,
+                title = binding.threadToolbar.title?.toString().orEmpty()
+            )
             else -> return false
         }
 
@@ -859,10 +873,14 @@ class ThreadActivity : SimpleActivity() {
         val textColor = getProperTextColor()
 
         binding.messageHolder.apply {
-            threadSendMessage.setTextColor(textColor)
+            // modern look: round send button filled with the accent color
+            val sendContentColor = getProperPrimaryColor().getContrastColor()
+            threadSendMessage.background?.mutate()?.applyColorFilter(getProperPrimaryColor())
+            threadSendMessage.setTextColor(sendContentColor)
             threadSendMessage.compoundDrawables.forEach {
-                it?.applyColorFilter(textColor)
+                it?.applyColorFilter(sendContentColor)
             }
+            threadTypeMessage.background?.mutate()?.applyColorFilter(textColor.adjustAlpha(0.08f))
 
             confirmManageContacts.applyColorFilter(textColor)
             threadAddAttachment.applyColorFilter(textColor)
@@ -1598,7 +1616,86 @@ class ThreadActivity : SimpleActivity() {
         if (isScheduledMessage) {
             sendScheduledMessage(text, subscriptionId)
         } else if (!confirmGroupMessageSendIfNeeded()) {
-            sendNormalMessage(text, subscriptionId)
+            val delaySeconds = config.sendDelaySeconds
+            if (delaySeconds > 0 && messageToResend == null) {
+                startDelayedSend(delaySeconds)
+            } else {
+                sendNormalMessage(text, subscriptionId)
+            }
+        }
+    }
+
+    // ---- Delayed sending (undo window) ----
+    private val delayHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var delayedSendTick: Runnable? = null
+
+    private fun startDelayedSend(delaySeconds: Int) {
+        if (delayedSendTick != null) return
+        val startedAt = System.currentTimeMillis()
+        val totalMs = delaySeconds * 1000L
+        binding.messageHolder.apply {
+            setComposerLocked(true)
+            sendDelayHolder.beVisible()
+            sendDelayHolder.background.applyColorFilter(getProperPrimaryColor().darkenColor())
+            sendDelayLabel.setTextColor(getProperTextColor())
+            sendDelayUndo.setTextColor(getProperTextColor())
+            sendDelayUndo.setOnClickListener { cancelDelayedSend() }
+        }
+
+        val tick = object : Runnable {
+            override fun run() {
+                val elapsed = System.currentTimeMillis() - startedAt
+                if (elapsed >= totalMs) {
+                    finishDelayedSend()
+                    return
+                }
+                val remaining = ((totalMs - elapsed + 999) / 1000).toInt()
+                binding.messageHolder.sendDelayLabel.text = getString(R.string.sending_in, remaining)
+                binding.messageHolder.sendDelayProgress.progress = ((elapsed * 1000) / totalMs).toInt()
+                delayHandler.postDelayed(this, 50)
+            }
+        }
+        delayedSendTick = tick
+        tick.run()
+    }
+
+    private fun finishDelayedSend() {
+        delayedSendTick?.let { delayHandler.removeCallbacks(it) }
+        delayedSendTick = null
+        binding.messageHolder.sendDelayHolder.beGone()
+        setComposerLocked(false)
+        val text = removeDiacriticsIfNeeded(binding.messageHolder.threadTypeMessage.value)
+        if (text.isEmpty() && getAttachmentSelections().isEmpty()) return
+        val subscriptionId = availableSIMCards.getOrNull(currentSIMCardIndex)?.subscriptionId
+            ?: SmsManager.getDefaultSmsSubscriptionId()
+        sendNormalMessage(text, subscriptionId)
+    }
+
+    private fun cancelDelayedSend() {
+        delayedSendTick?.let { delayHandler.removeCallbacks(it) }
+        delayedSendTick = null
+        binding.messageHolder.sendDelayHolder.beGone()
+        setComposerLocked(false)
+        checkSendMessageAvailability()
+    }
+
+    private fun flushDelayedSend() {
+        if (delayedSendTick != null) finishDelayedSend()
+    }
+
+    private fun setComposerLocked(locked: Boolean) = binding.messageHolder.apply {
+        threadTypeMessage.isEnabled = !locked
+        threadAddAttachment.isEnabled = !locked
+        threadSendMessage.isEnabled = !locked
+        threadTypeMessage.alpha = if (locked) 0.5f else 1f
+        threadAttachmentsRecyclerview.alpha = if (locked) 0.5f else 1f
+    }
+
+    private fun launchSearchInConversation() {
+        Intent(this, SearchActivity::class.java).apply {
+            putExtra(THREAD_ID, threadId)
+            putExtra(SEARCH_THREAD_TITLE, binding.threadToolbar.title?.toString().orEmpty())
+            startActivity(this)
         }
     }
 
@@ -2037,7 +2134,7 @@ class ThreadActivity : SimpleActivity() {
             R.drawable.ic_send_vector
         }
         ResourcesCompat.getDrawable(resources, drawableResId, theme)?.apply {
-            applyColorFilter(getProperTextColor())
+            applyColorFilter(getProperPrimaryColor().getContrastColor())
             binding.messageHolder.threadSendMessage.setCompoundDrawablesWithIntrinsicBounds(
                 null, this, null, null
             )

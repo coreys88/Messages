@@ -4,6 +4,22 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="AppCompatResource,AlwaysShowAction">
     <item
+        android:id="@+id/advanced_search"
+        android:icon="@drawable/ic_filter_vector"
+        android:showAsAction="always"
+        android:title="@string/advanced_search"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/scheduled_messages"
+        android:showAsAction="never"
+        android:title="@string/scheduled_messages"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/auto_reply"
+        android:showAsAction="never"
+        android:title="@string/auto_reply"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/show_recycle_bin"
         android:showAsAction="never"
         android:title="@string/show_the_recycle_bin"

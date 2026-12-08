@@ -151,4 +151,61 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getBoolean(KEEP_CONVERSATIONS_ARCHIVED, false)
         set(keepConversationsArchived) = prefs.edit()
             .putBoolean(KEEP_CONVERSATIONS_ARCHIVED, keepConversationsArchived).apply()
+
+    // ---- Auto-reply ----
+    var autoReplyEnabled: Boolean
+        get() = prefs.getBoolean(AUTO_REPLY_ENABLED, false)
+        set(value) = prefs.edit().putBoolean(AUTO_REPLY_ENABLED, value).apply()
+
+    var autoReplyMessage: String
+        get() = prefs.getString(AUTO_REPLY_MESSAGE, "")!!
+        set(value) = prefs.edit().putString(AUTO_REPLY_MESSAGE, value).apply()
+
+    var autoReplyContactsOnly: Boolean
+        get() = prefs.getBoolean(AUTO_REPLY_CONTACTS_ONLY, false)
+        set(value) = prefs.edit().putBoolean(AUTO_REPLY_CONTACTS_ONLY, value).apply()
+
+    /** Minimum minutes between two auto-replies to the same sender. 0 = reply to every message. */
+    var autoReplyCooldownMinutes: Int
+        get() = prefs.getInt(AUTO_REPLY_COOLDOWN_MINUTES, 60)
+        set(value) = prefs.edit().putInt(AUTO_REPLY_COOLDOWN_MINUTES, value).apply()
+
+    var autoReplyDelaySeconds: Int
+        get() = prefs.getInt(AUTO_REPLY_DELAY_SECONDS, 0)
+        set(value) = prefs.edit().putInt(AUTO_REPLY_DELAY_SECONDS, value.coerceIn(0, 15)).apply()
+
+    fun getAutoReplyThreadMode(threadId: Long) =
+        prefs.getInt(AUTO_REPLY_THREAD_MODE_PREFIX + threadId, AUTO_REPLY_MODE_GLOBAL)
+
+    fun getAutoReplyThreadText(threadId: Long) =
+        prefs.getString(AUTO_REPLY_THREAD_TEXT_PREFIX + threadId, "")!!
+
+    fun setAutoReplyForThread(threadId: Long, mode: Int, text: String) {
+        prefs.edit()
+            .putInt(AUTO_REPLY_THREAD_MODE_PREFIX + threadId, mode)
+            .putString(AUTO_REPLY_THREAD_TEXT_PREFIX + threadId, text)
+            .apply()
+    }
+
+    /** Thread ids that have a per-conversation auto-reply rule (custom or off). */
+    fun getThreadsWithAutoReplyRules(): Map<Long, Int> {
+        return prefs.all.mapNotNull { (key, value) ->
+            if (key.startsWith(AUTO_REPLY_THREAD_MODE_PREFIX) && value is Int && value != AUTO_REPLY_MODE_GLOBAL) {
+                key.removePrefix(AUTO_REPLY_THREAD_MODE_PREFIX).toLongOrNull()?.let { it to value }
+            } else {
+                null
+            }
+        }.toMap()
+    }
+
+    fun getAutoReplyLastSent(address: String) = prefs.getLong(AUTO_REPLY_LAST_SENT_PREFIX + address, 0L)
+
+    fun setAutoReplyLastSent(address: String, millis: Long) {
+        prefs.edit().putLong(AUTO_REPLY_LAST_SENT_PREFIX + address, millis).apply()
+    }
+
+    // ---- Send delay ----
+    var sendDelaySeconds: Int
+        get() = prefs.getInt(SEND_DELAY_SECONDS, 0)
+        set(value) = prefs.edit().putInt(SEND_DELAY_SECONDS, value.coerceIn(0, 15)).apply()
 }

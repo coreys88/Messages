@@ -56,6 +56,10 @@ interface MessagesDao {
     @Query("SELECT * FROM messages WHERE body LIKE :text")
     fun getMessagesWithText(text: String): List<Message>
 
+    /** Advanced search over cached messages. Dates are in seconds, threadId -1 means all threads. */
+    @Query("SELECT * FROM messages WHERE body LIKE :text AND date >= :fromSeconds AND date <= :toSeconds AND (:threadId = -1 OR thread_id = :threadId) AND is_scheduled = 0 ORDER BY date DESC LIMIT :limit")
+    fun searchMessages(text: String, fromSeconds: Int, toSeconds: Int, threadId: Long, limit: Int): List<Message>
+
     @Query("UPDATE messages SET read = 1 WHERE id = :id")
     fun markRead(id: Long)
 

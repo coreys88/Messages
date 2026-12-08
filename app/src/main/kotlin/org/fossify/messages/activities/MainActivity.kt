@@ -177,6 +177,9 @@ class MainActivity : SimpleActivity() {
 
         binding.mainMenu.requireToolbar().setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
+                R.id.advanced_search -> startActivity(Intent(this, SearchActivity::class.java))
+                R.id.scheduled_messages -> startActivity(Intent(this, ScheduledMessagesActivity::class.java))
+                R.id.auto_reply -> startActivity(Intent(this, AutoReplyActivity::class.java))
                 R.id.show_recycle_bin -> launchRecycleBin()
                 R.id.show_archived -> launchArchivedConversations()
                 R.id.settings -> launchSettings()

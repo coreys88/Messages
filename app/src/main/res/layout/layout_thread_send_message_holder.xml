@@ -6,6 +6,52 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
+    <LinearLayout
+        android:id="@+id/send_delay_holder"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/normal_margin"
+        android:layout_marginTop="@dimen/medium_margin"
+        android:layout_marginEnd="@dimen/medium_margin"
+        android:background="@drawable/section_holder_stroke"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/activity_margin"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible">
+
+        <ProgressBar
+            android:id="@+id/send_delay_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/activity_margin"
+            android:layout_weight="1"
+            android:max="1000" />
+
+        <org.fossify.commons.views.MyTextView
+            android:id="@+id/send_delay_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/middle_text_size"
+            tools:text="Sending in 5 s" />
+
+        <org.fossify.commons.views.MyTextView
+            android:id="@+id/send_delay_undo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?selectableItemBackground"
+            android:minHeight="@dimen/normal_icon_size"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/activity_margin"
+            android:text="@string/undo_send"
+            android:textAllCaps="true"
+            android:textStyle="bold" />
+    </LinearLayout>
+
     <RelativeLayout
         android:id="@+id/scheduled_message_holder"
         android:layout_width="0dp"
@@ -19,7 +65,7 @@
         app:layout_constraintBottom_toTopOf="@id/thread_attachments_recyclerview"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/send_delay_holder"
         app:layout_goneMarginBottom="@dimen/medium_margin"
         tools:visibility="visible">
 
@@ -106,9 +152,13 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/small_margin"
+        android:layout_marginTop="@dimen/medium_margin"
         android:layout_marginEnd="@dimen/small_margin"
-        android:background="@android:color/transparent"
+        android:layout_marginBottom="@dimen/medium_margin"
+        android:background="@drawable/bg_composer_field"
         android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="10dp"
         android:hint="@string/type_a_message"
         android:inputType="textCapSentences|textMultiLine"
         android:minHeight="@dimen/normal_icon_size"
@@ -171,7 +221,7 @@
         android:layout_height="@dimen/normal_icon_size"
         android:layout_marginEnd="@dimen/small_margin"
         android:alpha="0.4"
-        android:background="?selectableItemBackgroundBorderless"
+        android:background="@drawable/bg_send_button"
         android:clickable="false"
         android:contentDescription="@string/ok"
         android:drawableTop="@drawable/ic_send_vector"

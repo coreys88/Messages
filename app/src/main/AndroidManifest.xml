@@ -140,6 +140,36 @@
             tools:replace="android:label" />
 
         <activity
+            android:name=".activities.AutoReplyActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="@string/auto_reply"
+            android:parentActivityName=".activities.SettingsActivity" />
+
+        <activity
+            android:name=".activities.SearchActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="@string/advanced_search"
+            android:windowSoftInputMode="adjustResize"
+            android:parentActivityName=".activities.MainActivity" />
+
+        <activity
+            android:name=".activities.ScheduledMessagesActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="@string/scheduled_messages"
+            android:parentActivityName=".activities.MainActivity" />
+
+        <activity
+            android:name=".activities.BroadcastActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="@string/broadcast_title"
+            android:windowSoftInputMode="adjustResize"
+            android:parentActivityName=".activities.ScheduledMessagesActivity" />
+
+        <activity
             android:name=".activities.ManageBlockedKeywordsActivity"
             android:configChanges="orientation"
             android:exported="false"
@@ -229,6 +259,10 @@
 
         <receiver
             android:name=".receivers.ScheduledMessageReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".receivers.AutoReplyReceiver"
             android:exported="false" />
 
         <receiver

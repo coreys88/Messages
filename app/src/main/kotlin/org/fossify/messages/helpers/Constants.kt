@@ -120,3 +120,24 @@ fun generateStableId(type: Int, key: Long): Long {
     require(type in 0 until (1 shl THREAD_TYPE_BITS))
     return (type.toLong() shl THREAD_TYPE_SHIFT) or (key and THREAD_KEY_MASK)
 }
+
+// Custom additions: auto-reply, send delay
+const val AUTO_REPLY_ENABLED = "auto_reply_enabled"
+const val AUTO_REPLY_MESSAGE = "auto_reply_message"
+const val AUTO_REPLY_CONTACTS_ONLY = "auto_reply_contacts_only"
+const val AUTO_REPLY_COOLDOWN_MINUTES = "auto_reply_cooldown_minutes"
+const val AUTO_REPLY_DELAY_SECONDS = "auto_reply_delay_seconds"
+const val AUTO_REPLY_THREAD_MODE_PREFIX = "auto_reply_thread_mode_"
+const val AUTO_REPLY_THREAD_TEXT_PREFIX = "auto_reply_thread_text_"
+const val AUTO_REPLY_LAST_SENT_PREFIX = "auto_reply_last_sent_"
+const val SEND_DELAY_SECONDS = "send_delay_seconds"
+
+// per-conversation auto-reply modes
+const val AUTO_REPLY_MODE_GLOBAL = 0
+const val AUTO_REPLY_MODE_CUSTOM = 1
+const val AUTO_REPLY_MODE_OFF = 2
+
+const val EXTRA_AUTO_REPLY_ADDRESS = "auto_reply_address"
+const val EXTRA_AUTO_REPLY_TEXT = "auto_reply_text"
+const val EXTRA_AUTO_REPLY_SUB_ID = "auto_reply_sub_id"
+const val SEARCH_THREAD_TITLE = "search_thread_title"

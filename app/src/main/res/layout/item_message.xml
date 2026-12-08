@@ -61,7 +61,9 @@
             android:autoLink="email|web"
             android:background="@drawable/item_received_background"
             android:drawablePadding="8dp"
-            android:padding="@dimen/normal_margin"
+            android:lineSpacingExtra="2dp"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
             android:textSize="@dimen/normal_text_size"
             tools:drawableEndCompat="@drawable/scheduled_message_icon"
             tools:text="Message content" />
