@@ -377,7 +377,7 @@ class ThreadActivity : SimpleActivity() {
             findItem(R.id.manage_people).isVisible = !isSpecialNumber() && !isRecycleBin
             findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty() && !isRecycleBin
             findItem(R.id.search_in_conversation).isVisible = threadItems.isNotEmpty() && !isRecycleBin
-            findItem(R.id.info_log_conversation).isVisible = participants.size == 1 && !isRecycleBin
+            findItem(R.id.info_log_conversation).isVisible = !isRecycleBin
             findItem(R.id.auto_reply_conversation).isVisible =
                 participants.size == 1 && !isSpecialNumber() && !isRecycleBin && conversation != null
 
