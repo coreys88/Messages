@@ -246,4 +246,15 @@ class Config(context: Context) : BaseConfig(context) {
     var infoLogFolderUri: String
         get() = prefs.getString(INFO_LOG_FOLDER_URI, "")!!
         set(value) = prefs.edit().putString(INFO_LOG_FOLDER_URI, value).apply()
+
+    // ---- Unread reminders ----
+    /** Minutes after a new message notification to remind again if still unread. 0 = off. */
+    var unreadReminderMinutes: Int
+        get() = prefs.getInt(UNREAD_REMINDER_MINUTES, 10)
+        set(value) = prefs.edit().putInt(UNREAD_REMINDER_MINUTES, value).apply()
+
+    /** How many reminders to send; REMINDER_REPEAT_UNTIL_READ (0) keeps reminding until read. */
+    var unreadReminderRepeats: Int
+        get() = prefs.getInt(UNREAD_REMINDER_REPEATS, 1)
+        set(value) = prefs.edit().putInt(UNREAD_REMINDER_REPEATS, value).apply()
 }

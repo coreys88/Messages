@@ -156,3 +156,9 @@ const val INFO_LOG_FOLDER_URI = "info_log_folder_uri"
 const val EXTRA_CODE = "extra_code"
 const val EXTRA_INFO_LOG_FILE = "extra_info_log_file"
 const val EXTRA_INFO_LOG_NAME = "extra_info_log_name"
+
+// Custom additions: unread reminders
+const val UNREAD_REMINDER_MINUTES = "unread_reminder_minutes"
+const val UNREAD_REMINDER_REPEATS = "unread_reminder_repeats"
+const val EXTRA_REMINDER_COUNT = "extra_reminder_count"
+const val REMINDER_REPEAT_UNTIL_READ = 0

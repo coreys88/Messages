@@ -289,6 +289,7 @@ class ThreadActivity : SimpleActivity() {
         isActivityVisible = true
 
         notificationManager.cancel(threadId.hashCode())
+        org.fossify.messages.helpers.UnreadReminder.cancel(this, threadId)
 
         ensureBackgroundThread {
             val newConv = conversationsDB.getConversationWithThreadId(threadId)

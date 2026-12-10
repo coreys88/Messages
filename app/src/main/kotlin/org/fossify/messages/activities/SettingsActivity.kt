@@ -33,6 +33,7 @@ import org.fossify.messages.R
 import org.fossify.messages.databinding.ActivitySettingsBinding
 import org.fossify.messages.dialogs.ExportMessagesDialog
 import org.fossify.messages.extensions.config
+import org.fossify.messages.helpers.REMINDER_REPEAT_UNTIL_READ
 import org.fossify.messages.extensions.formatDelaySeconds
 import org.fossify.messages.extensions.getDelayRadioItems
 import org.fossify.messages.extensions.emptyMessagesRecycleBin
@@ -119,6 +120,7 @@ class SettingsActivity : SimpleActivity() {
         setupGroupMessageAsMMS()
         setupKeepConversationsArchived()
         setupLockScreenVisibility()
+        setupUnreadReminder()
         setupMMSFileSizeLimit()
         setupUseRecycleBin()
         setupEmptyRecycleBin()
@@ -359,6 +361,40 @@ class SettingsActivity : SimpleActivity() {
             RadioGroupDialog(this@SettingsActivity, items, config.lockScreenVisibilitySetting) {
                 config.lockScreenVisibilitySetting = it as Int
                 settingsLockScreenVisibility.text = getLockScreenVisibilityText()
+            }
+        }
+    }
+
+    private fun setupUnreadReminder() = binding.apply {
+        fun minutesText(m: Int) = when (m) {
+            0 -> getString(R.string.unread_reminder_off)
+            1 -> getString(R.string.unread_reminder_after_one)
+            else -> getString(R.string.unread_reminder_after, m)
+        }
+        fun repeatText(r: Int) = when (r) {
+            REMINDER_REPEAT_UNTIL_READ -> getString(R.string.unread_reminder_until_read)
+            1 -> getString(R.string.unread_reminder_once)
+            else -> getString(R.string.unread_reminder_times, r)
+        }
+        fun refresh() {
+            settingsUnreadReminder.text = minutesText(config.unreadReminderMinutes)
+            settingsUnreadReminderRepeat.text = repeatText(config.unreadReminderRepeats)
+            settingsUnreadReminderRepeatHolder.beVisibleIf(config.unreadReminderMinutes > 0)
+        }
+        refresh()
+
+        settingsUnreadReminderHolder.setOnClickListener {
+            val items = ArrayList(listOf(0, 1, 2, 5, 10, 15, 30, 60).map { RadioItem(it, minutesText(it)) })
+            RadioGroupDialog(this@SettingsActivity, items, config.unreadReminderMinutes) {
+                config.unreadReminderMinutes = it as Int
+                refresh()
+            }
+        }
+        settingsUnreadReminderRepeatHolder.setOnClickListener {
+            val items = ArrayList(listOf(1, 2, 3, 5, REMINDER_REPEAT_UNTIL_READ).map { RadioItem(it, repeatText(it)) })
+            RadioGroupDialog(this@SettingsActivity, items, config.unreadReminderRepeats) {
+                config.unreadReminderRepeats = it as Int
+                refresh()
             }
         }
     }

@@ -1079,6 +1079,8 @@ fun Context.showReceivedMessageNotification(
             sender = senderName
         )
     }
+    // remind again later if this conversation is still unread
+    org.fossify.messages.helpers.UnreadReminder.schedule(this, threadId)
 }
 
 fun Context.getNameFromAddress(address: String, privateCursor: Cursor?): String {

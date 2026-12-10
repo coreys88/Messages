@@ -17,6 +17,7 @@ class MarkAsReadReceiver : BroadcastReceiver() {
             MARK_AS_READ -> {
                 val threadId = intent.getLongExtra(THREAD_ID, 0L)
                 context.notificationManager.cancel(threadId.hashCode())
+                org.fossify.messages.helpers.UnreadReminder.cancel(context, threadId)
                 ensureBackgroundThread {
                     context.markThreadMessagesRead(threadId)
                     context.conversationsDB.markRead(threadId)

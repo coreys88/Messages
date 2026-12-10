@@ -105,4 +105,14 @@
     <string name="info_log_message">Message</string>
     <string name="info_log_delete_confirm">Delete the saved info document for %s? Copies in your chosen folder are kept.</string>
     <string name="info_log_entries">Updated %s</string>
+
+    <!-- Unread reminders -->
+    <string name="unread_reminder">Remind me about unread messages</string>
+    <string name="unread_reminder_off">Off</string>
+    <string name="unread_reminder_after">After %d minutes</string>
+    <string name="unread_reminder_after_one">After 1 minute</string>
+    <string name="unread_reminder_repeat">Number of reminders</string>
+    <string name="unread_reminder_once">Once</string>
+    <string name="unread_reminder_times">%d times</string>
+    <string name="unread_reminder_until_read">Until I read it</string>
 </resources>
