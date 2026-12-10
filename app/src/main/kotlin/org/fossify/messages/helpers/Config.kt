@@ -231,6 +231,10 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getBoolean(INFO_LOG_NUMBERS, true)
         set(value) = prefs.edit().putBoolean(INFO_LOG_NUMBERS, value).apply()
 
+    var infoLogLinks: Boolean
+        get() = prefs.getBoolean(INFO_LOG_LINKS, true)
+        set(value) = prefs.edit().putBoolean(INFO_LOG_LINKS, value).apply()
+
     var infoLogSkipCodes: Boolean
         get() = prefs.getBoolean(INFO_LOG_SKIP_CODES, true)
         set(value) = prefs.edit().putBoolean(INFO_LOG_SKIP_CODES, value).apply()

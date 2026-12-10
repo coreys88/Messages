@@ -45,7 +45,8 @@ object InfoLog {
                 phones = config.infoLogPhones,
                 addresses = config.infoLogAddresses,
                 numbers = config.infoLogNumbers,
-                skipCode = null
+                skipCode = null,
+                links = config.infoLogLinks
             )
             if (items.isEmpty()) return
 
@@ -84,6 +85,7 @@ object InfoLog {
             items.forEach { item ->
                 val label = context.getString(
                     when (item.kind) {
+                        MessageInfoExtractor.Kind.LINK -> R.string.info_log_link
                         MessageInfoExtractor.Kind.PHONE -> R.string.info_log_phone
                         MessageInfoExtractor.Kind.ADDRESS -> R.string.info_log_address
                         MessageInfoExtractor.Kind.NUMBER -> R.string.info_log_number

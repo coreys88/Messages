@@ -43,7 +43,7 @@ object MessageInfoExtractor {
 
     // ---- Info for the saved-info log ----
 
-    enum class Kind { PHONE, ADDRESS, NUMBER }
+    enum class Kind { LINK, PHONE, ADDRESS, NUMBER }
 
     data class Item(val kind: Kind, val value: String)
 
@@ -89,6 +89,36 @@ object MessageInfoExtractor {
     // 4+ digits, allowing single spaces, dashes or dots between groups
     private val NUMBER_STRING = Regex("(?<![\\w])[#$]?\\d(?:[\\d]|[ .-](?=\\d)){3,}(?![\\w])")
 
+    private val COMMON_TLDS = setOf(
+        "com", "org", "net", "edu", "gov", "mil", "int", "io", "co", "us", "uk", "ca", "au", "de", "fr", "es",
+        "it", "nl", "eu", "info", "biz", "app", "dev", "me", "tv", "ly", "gl", "gg", "ai", "xyz", "site",
+        "online", "store", "shop", "link", "page", "blog", "news", "to", "in"
+    )
+
+    /** Web links such as https://example.com/page, www.example.com or example.com/page. Email addresses are skipped. */
+    fun findLinks(body: String): List<Pair<String, IntRange>> {
+        val matcher = Patterns.WEB_URL.matcher(body)
+        val result = ArrayList<Pair<String, IntRange>>()
+        while (matcher.find()) {
+            val start = matcher.start()
+            if (start > 0 && body[start - 1] == '@') continue
+            var value = matcher.group()
+            // part of an email address like name@example.com
+            val end = start + value.length
+            if (end < body.length && body[end] == '@') continue
+            if (value.contains('@') && !value.contains("://")) continue
+            value = value.trimEnd('.', ',', ';', ':', '!', '?', ')', '\'', '"')
+            val explicit = value.contains("://") || value.startsWith("www.", true) || value.contains('/')
+            // a bare "word.word" only counts when it ends in a common domain, so "ok.so" isn't a link
+            val tld = value.substringAfterLast('.').lowercase()
+            val looksLikeLink = explicit || (tld in COMMON_TLDS && value.substringBeforeLast('.').length >= 2)
+            if (looksLikeLink && value.length >= 4) {
+                result.add(value to (start until start + value.length))
+            }
+        }
+        return result
+    }
+
     fun findPhoneNumbers(body: String): List<Pair<String, IntRange>> {
         val matcher = Patterns.PHONE.matcher(body)
         val result = ArrayList<Pair<String, IntRange>>()
@@ -109,10 +139,25 @@ object MessageInfoExtractor {
      * Phone numbers, addresses and remaining number strings in [body].
      * A piece of text is only reported once: addresses win over phone numbers, phone numbers over plain numbers.
      */
-    fun extract(body: String, phones: Boolean, addresses: Boolean, numbers: Boolean, skipCode: String?): List<Item> {
+    fun extract(
+        body: String,
+        phones: Boolean,
+        addresses: Boolean,
+        numbers: Boolean,
+        skipCode: String?,
+        links: Boolean = true,
+    ): List<Item> {
         val taken = ArrayList<IntRange>()
         val items = ArrayList<Item>()
         fun free(r: IntRange) = taken.none { it.first <= r.last && r.first <= it.last }
+
+        // links go first so the digits inside them aren't reported again as numbers
+        findLinks(body).forEach { (value, range) ->
+            if (free(range)) {
+                taken.add(range)
+                if (links) items.add(Item(Kind.LINK, value))
+            }
+        }
 
         (ADDRESS.findAll(body) + PO_BOX.findAll(body)).sortedBy { it.range.first }.forEach { m ->
             if (free(m.range)) {

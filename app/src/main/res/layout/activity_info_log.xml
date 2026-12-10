@@ -56,6 +56,21 @@
                 android:text="@string/info_log_what_section" />
 
             <RelativeLayout
+                android:id="@+id/info_log_links_holder"
+                style="@style/SettingsHolderSwitchStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <org.fossify.commons.views.MyMaterialSwitch
+                    android:id="@+id/info_log_links"
+                    style="@style/SettingsSwitchStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/info_log_save_links" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
                 android:id="@+id/info_log_phones_holder"
                 style="@style/SettingsHolderSwitchStyle"
                 android:layout_width="match_parent"
