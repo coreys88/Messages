@@ -45,7 +45,7 @@ object AutoBackup {
     fun reschedule(context: Context, fromRunningWorker: Boolean = false) {
         val config = context.config
         val workManager = WorkManager.getInstance(context)
-        if (!config.backupEnabled || config.backupFolderUri.isEmpty()) {
+        if (!config.backupEnabled || !config.isBackupDestinationSet) {
             workManager.cancelUniqueWork(WORK_SCHEDULED)
             return
         }
@@ -100,41 +100,131 @@ object AutoBackup {
         return next.timeInMillis
     }
 
-    /** Writes one backup file. Returns null on success or an error message. Runs on a background thread. */
+    /** Writes one backup. Returns null on success or an error message. Runs on a background thread. */
     @OptIn(ExperimentalSerializationApi::class)
     fun runBackup(context: Context): String? {
         val config = context.config
-        val folderUri = config.backupFolderUri
-        if (folderUri.isEmpty()) return context.getString(R.string.backup_error_no_folder)
         if (!config.backupIncludeSms && !config.backupIncludeMms) return context.getString(R.string.backup_error_nothing)
+        if (!config.isBackupDestinationSet) return context.getString(R.string.backup_error_no_folder)
 
-        val folder = DocumentFile.fromTreeUri(context, Uri.parse(folderUri))
-        if (folder == null || !folder.canWrite()) return context.getString(R.string.backup_error_folder_access)
+        var messages = emptyList<org.fossify.messages.models.MessagesBackup>()
+        MessagesReader(context).getMessagesToExport(config.backupIncludeSms, config.backupIncludeMms) {
+            messages = it
+        }
+        if (messages.isEmpty()) return context.getString(R.string.backup_error_empty)
 
+        val json = Json { encodeDefaults = true }
         val stamp = SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.US).format(Date())
         val fileName = "$BACKUP_FILE_PREFIX$stamp.json"
-        var created: DocumentFile? = null
-        return try {
-            var messages = emptyList<org.fossify.messages.models.MessagesBackup>()
-            MessagesReader(context).getMessagesToExport(config.backupIncludeSms, config.backupIncludeMms) {
-                messages = it
-            }
-            if (messages.isEmpty()) return context.getString(R.string.backup_error_empty)
 
-            created = folder.createFile("application/json", fileName)
-                ?: return context.getString(R.string.backup_error_folder_access)
-            val json = Json { encodeDefaults = true }
-            context.contentResolver.openOutputStream(created.uri, "w")!!.buffered().use { out ->
-                json.encodeToStream(messages, out)
+        return when (config.backupDestination) {
+            BACKUP_DEST_FILE -> try {
+                // one file chosen once (e.g. in Proton Drive), overwritten with the latest backup each time
+                val out = context.contentResolver.openOutputStream(Uri.parse(config.backupFileUri), "wt")
+                    ?: return context.getString(R.string.backup_error_file_access)
+                out.buffered().use { json.encodeToStream(messages, it) }
+                null
+            } catch (e: Throwable) {
+                context.getString(R.string.backup_error_file_access) + " (" + (e.localizedMessage ?: e.toString()) + ")"
             }
-            pruneOldBackups(folder, config.backupKeepCount)
-            null
-        } catch (e: Throwable) {
-            try {
-                created?.delete()
-            } catch (_: Exception) {
+
+            BACKUP_DEST_UPLOAD -> try {
+                // keep it inside the app and offer a one-tap upload to Proton Drive
+                val file = java.io.File(localBackupDir(context), fileName)
+                file.outputStream().buffered().use { json.encodeToStream(messages, it) }
+                pruneLocalBackups(context, config.backupKeepCount)
+                notifyUploadReady(context, file)
+                null
+            } catch (e: Throwable) {
+                e.localizedMessage ?: e.toString()
             }
-            e.localizedMessage ?: e.toString()
+
+            else -> {
+                val folder = DocumentFile.fromTreeUri(context, Uri.parse(config.backupFolderUri))
+                if (folder == null || !folder.canWrite()) return context.getString(R.string.backup_error_folder_access)
+                var created: DocumentFile? = null
+                try {
+                    created = folder.createFile("application/json", fileName)
+                        ?: return context.getString(R.string.backup_error_folder_access)
+                    context.contentResolver.openOutputStream(created.uri, "w")!!.buffered().use { out ->
+                        json.encodeToStream(messages, out)
+                    }
+                    pruneOldBackups(folder, config.backupKeepCount)
+                    null
+                } catch (e: Throwable) {
+                    try {
+                        created?.delete()
+                    } catch (_: Exception) {
+                    }
+                    e.localizedMessage ?: e.toString()
+                }
+            }
+        }
+    }
+
+    fun localBackupDir(context: Context) = java.io.File(context.filesDir, "backups").apply { mkdirs() }
+
+    fun latestLocalBackup(context: Context): java.io.File? =
+        localBackupDir(context).listFiles { f -> f.name.startsWith(BACKUP_FILE_PREFIX) }?.maxByOrNull { it.name }
+
+    private fun pruneLocalBackups(context: Context, keep: Int) {
+        if (keep <= 0) return
+        localBackupDir(context).listFiles { f -> f.name.startsWith(BACKUP_FILE_PREFIX) }
+            ?.sortedByDescending { it.name }
+            ?.drop(keep)
+            ?.forEach { it.delete() }
+    }
+
+    /** An intent that hands [file] to Proton Drive's upload screen, or to a share chooser if it isn't installed. */
+    fun uploadIntent(context: Context, file: java.io.File): Intent {
+        val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "application/json"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_SUBJECT, file.name)
+            clipData = android.content.ClipData.newRawUri(file.name, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        val protonInstalled = try {
+            context.packageManager.getPackageInfo(PROTON_DRIVE_PACKAGE, 0)
+            true
+        } catch (_: Exception) {
+            false
+        }
+        return if (protonInstalled) {
+            send.setPackage(PROTON_DRIVE_PACKAGE)
+        } else {
+            Intent.createChooser(send, context.getString(R.string.backup_upload)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+
+    private fun ensureChannel(context: Context): NotificationManager {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, context.getString(R.string.backup_title), NotificationManager.IMPORTANCE_DEFAULT)
+            )
+        }
+        return manager
+    }
+
+    private fun notifyUploadReady(context: Context, file: java.io.File) {
+        val manager = ensureChannel(context)
+        val upload = PendingIntent.getActivity(
+            context, NOTIFICATION_ID + 1, uploadIntent(context, file),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_messenger)
+            .setContentTitle(context.getString(R.string.backup_ready_title))
+            .setContentText(context.getString(R.string.backup_ready_text))
+            .setContentIntent(upload)
+            .addAction(R.drawable.ic_upload_vector, context.getString(R.string.backup_upload), upload)
+            .setAutoCancel(true)
+            .build()
+        try {
+            manager.notify(NOTIFICATION_ID + 1, notification)
+        } catch (_: SecurityException) {
         }
     }
 
@@ -152,12 +242,7 @@ object AutoBackup {
     }
 
     fun notifyFailure(context: Context, error: String) {
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, context.getString(R.string.backup_title), NotificationManager.IMPORTANCE_DEFAULT)
-            )
-        }
+        val manager = ensureChannel(context)
         val intent = PendingIntent.getActivity(
             context, NOTIFICATION_ID, Intent(context, BackupActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

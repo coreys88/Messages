@@ -23,6 +23,7 @@
         tools:node="remove" />
 
     <queries>
+        <package android:name="me.proton.android.drive" />
         <package android:name="org.fossify.contacts.debug" />
         <package android:name="org.fossify.contacts" />
     </queries>

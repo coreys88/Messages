@@ -225,6 +225,16 @@
                 android:text="@string/backup_now"
                 app:icon="@drawable/ic_upload_vector" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/backup_upload_latest"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/activity_margin"
+                android:layout_marginBottom="@dimen/activity_margin"
+                android:text="@string/backup_upload_latest"
+                android:visibility="gone" />
+
             <org.fossify.commons.views.MyTextView
                 android:id="@+id/backup_restore_note"
                 android:layout_width="match_parent"

@@ -118,10 +118,10 @@
 
     <!-- Automatic backups -->
     <string name="backup_title">Automatic backup</string>
-    <string name="backup_intro">Exports your message history on a schedule to a folder you choose. Pick a Proton Drive folder to back up straight to Proton Drive.</string>
+    <string name="backup_intro">Exports your message history on a schedule. For Proton Drive, choose \"One file in Proton Drive\" or \"Save here, then tap to upload\".</string>
     <string name="backup_enable">Back up automatically</string>
-    <string name="backup_folder">Backup folder</string>
-    <string name="backup_folder_none">Not set, tap to choose (e.g. a Proton Drive folder)</string>
+    <string name="backup_folder">Save backups to</string>
+    <string name="backup_folder_none">Not set, tap to choose</string>
     <string name="backup_frequency">How often</string>
     <string name="backup_daily">Every day</string>
     <string name="backup_weekly">Every week</string>
@@ -147,5 +147,18 @@
     <string name="backup_error_nothing">Nothing selected to back up</string>
     <string name="backup_error_folder_access">Can\'t write to the backup folder. Choose it again in Automatic backup.</string>
     <string name="backup_error_empty">There are no messages to back up</string>
-    <string name="backup_pick_folder_first">Choose a backup folder first</string>
+    <string name="backup_pick_folder_first">Choose where to save backups first</string>
+    <string name="backup_dest_title">Where should backups go?</string>
+    <string name="backup_dest_file">One file in Proton Drive or another app, updated each time</string>
+    <string name="backup_dest_upload">Save here, then tap a notification to upload to Proton Drive</string>
+    <string name="backup_dest_folder">A folder (dated backups)</string>
+    <string name="backup_dest_file_value">File: %s (overwritten with each backup)</string>
+    <string name="backup_dest_upload_value">Saved in the app; you get an Upload to Proton Drive button</string>
+    <string name="backup_dest_folder_value">Folder: %s</string>
+    <string name="backup_error_file_access">Can\'t write to the backup file. Choose it again in Automatic backup.</string>
+    <string name="backup_upload">Upload to Proton Drive</string>
+    <string name="backup_upload_latest">Upload latest backup</string>
+    <string name="backup_ready_title">Message backup ready</string>
+    <string name="backup_ready_text">Tap to upload it to Proton Drive</string>
+    <string name="backup_no_local">No backup saved yet. Tap Back up now first.</string>
 </resources>

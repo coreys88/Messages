@@ -23,6 +23,9 @@ import org.fossify.messages.R
 import org.fossify.messages.databinding.ActivityBackupBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.helpers.AutoBackup
+import org.fossify.messages.helpers.BACKUP_DEST_FILE
+import org.fossify.messages.helpers.BACKUP_DEST_FOLDER
+import org.fossify.messages.helpers.BACKUP_DEST_UPLOAD
 import org.fossify.messages.helpers.BACKUP_FREQ_DAILY
 import org.fossify.messages.helpers.BACKUP_FREQ_MONTHLY
 import org.fossify.messages.helpers.BACKUP_FREQ_WEEKLY
@@ -48,8 +51,52 @@ class BackupActivity : SimpleActivity() {
                 }
             }
             config.backupFolderUri = uri.toString()
+            config.backupDestination = BACKUP_DEST_FOLDER
             if (!config.backupEnabled) config.backupEnabled = true
             settingsChanged()
+        }
+    }
+
+    private val pickFile = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            try {
+                contentResolver.takePersistableUriPermission(uri, flags)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            val old = config.backupFileUri
+            if (old.isNotEmpty() && old != uri.toString()) {
+                try {
+                    contentResolver.releasePersistableUriPermission(Uri.parse(old), flags)
+                } catch (_: Exception) {
+                }
+            }
+            config.backupFileUri = uri.toString()
+            config.backupDestination = BACKUP_DEST_FILE
+            if (!config.backupEnabled) config.backupEnabled = true
+            settingsChanged()
+            // write the first backup right away so the file isn't left empty
+            AutoBackup.backUpNow(this)
+        }
+    }
+
+    private fun chooseDestination() {
+        val items = arrayListOf(
+            RadioItem(BACKUP_DEST_FILE, getString(R.string.backup_dest_file)),
+            RadioItem(BACKUP_DEST_UPLOAD, getString(R.string.backup_dest_upload)),
+            RadioItem(BACKUP_DEST_FOLDER, getString(R.string.backup_dest_folder)),
+        )
+        RadioGroupDialog(this, items, config.backupDestination, R.string.backup_dest_title) {
+            when (it as Int) {
+                BACKUP_DEST_FILE -> pickFile.launch("Messages-backup.json")
+                BACKUP_DEST_FOLDER -> pickFolder.launch(null)
+                else -> {
+                    config.backupDestination = BACKUP_DEST_UPLOAD
+                    if (!config.backupEnabled) config.backupEnabled = true
+                    settingsChanged()
+                }
+            }
         }
     }
 
@@ -90,9 +137,9 @@ class BackupActivity : SimpleActivity() {
             }
         }
         bind(backupEnabled, backupEnabledHolder) {
-            if (it && config.backupFolderUri.isEmpty()) {
+            if (it && !config.isBackupDestinationSet) {
                 backupEnabled.isChecked = false
-                pickFolder.launch(null)
+                chooseDestination()
             } else {
                 config.backupEnabled = it
             }
@@ -101,7 +148,20 @@ class BackupActivity : SimpleActivity() {
         bind(backupMms, backupMmsHolder) { config.backupIncludeMms = it }
         bind(backupWifi, backupWifiHolder) { config.backupWifiOnly = it }
 
-        backupFolderHolder.setOnClickListener { pickFolder.launch(null) }
+        backupFolderHolder.setOnClickListener { chooseDestination() }
+
+        backupUploadLatest.setOnClickListener {
+            val file = AutoBackup.latestLocalBackup(this@BackupActivity)
+            if (file == null) {
+                toast(R.string.backup_no_local)
+            } else {
+                try {
+                    startActivity(AutoBackup.uploadIntent(this@BackupActivity, file))
+                } catch (e: Exception) {
+                    toast(e.localizedMessage ?: e.toString())
+                }
+            }
+        }
 
         backupFrequencyHolder.setOnClickListener {
             val items = arrayListOf(
@@ -139,9 +199,9 @@ class BackupActivity : SimpleActivity() {
         }
 
         backupNow.setOnClickListener {
-            if (config.backupFolderUri.isEmpty()) {
+            if (!config.isBackupDestinationSet) {
                 toast(R.string.backup_pick_folder_first)
-                pickFolder.launch(null)
+                chooseDestination()
             } else {
                 AutoBackup.backUpNow(this@BackupActivity)
                 toast(R.string.backup_started)
@@ -170,17 +230,31 @@ class BackupActivity : SimpleActivity() {
     )
 
     private fun refresh() = binding.apply {
-        backupEnabled.isChecked = config.backupEnabled && config.backupFolderUri.isNotEmpty()
+        backupEnabled.isChecked = config.backupEnabled && config.isBackupDestinationSet
         backupSms.isChecked = config.backupIncludeSms
         backupMms.isChecked = config.backupIncludeMms
         backupWifi.isChecked = config.backupWifiOnly
 
-        val folderUri = config.backupFolderUri
-        backupFolder.text = if (folderUri.isEmpty()) {
-            getString(R.string.backup_folder_none)
-        } else {
-            DocumentFile.fromTreeUri(this@BackupActivity, Uri.parse(folderUri))?.name ?: folderUri
+        backupFolder.text = when (config.backupDestination) {
+            BACKUP_DEST_FILE -> if (config.backupFileUri.isEmpty()) {
+                getString(R.string.backup_folder_none)
+            } else {
+                val uri = Uri.parse(config.backupFileUri)
+                getString(R.string.backup_dest_file_value, DocumentFile.fromSingleUri(this@BackupActivity, uri)?.name ?: uri.lastPathSegment)
+            }
+
+            BACKUP_DEST_UPLOAD -> getString(R.string.backup_dest_upload_value)
+            else -> if (config.backupFolderUri.isEmpty()) {
+                getString(R.string.backup_folder_none)
+            } else {
+                val uri = Uri.parse(config.backupFolderUri)
+                getString(R.string.backup_dest_folder_value, DocumentFile.fromTreeUri(this@BackupActivity, uri)?.name ?: uri.toString())
+            }
         }
+        backupUploadLatest.visibility =
+            if (config.backupDestination == BACKUP_DEST_UPLOAD) android.view.View.VISIBLE else android.view.View.GONE
+        backupKeepHolder.visibility =
+            if (config.backupDestination == BACKUP_DEST_FILE) android.view.View.GONE else android.view.View.VISIBLE
         backupFrequency.text = getString(
             when (config.backupFrequency) {
                 BACKUP_FREQ_WEEKLY -> R.string.backup_weekly

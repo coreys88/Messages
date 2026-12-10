@@ -304,4 +304,19 @@ class Config(context: Context) : BaseConfig(context) {
     var backupLastResult: String
         get() = prefs.getString(BACKUP_LAST_RESULT, "")!!
         set(value) = prefs.edit().putString(BACKUP_LAST_RESULT, value).apply()
+
+    var backupDestination: Int
+        get() = prefs.getInt(BACKUP_DESTINATION, BACKUP_DEST_FOLDER)
+        set(value) = prefs.edit().putInt(BACKUP_DESTINATION, value).apply()
+
+    var backupFileUri: String
+        get() = prefs.getString(BACKUP_FILE_URI, "")!!
+        set(value) = prefs.edit().putString(BACKUP_FILE_URI, value).apply()
+
+    val isBackupDestinationSet: Boolean
+        get() = when (backupDestination) {
+            BACKUP_DEST_FILE -> backupFileUri.isNotEmpty()
+            BACKUP_DEST_UPLOAD -> true
+            else -> backupFolderUri.isNotEmpty()
+        }
 }
