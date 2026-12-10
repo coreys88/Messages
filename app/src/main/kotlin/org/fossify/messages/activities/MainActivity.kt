@@ -70,6 +70,8 @@ import org.fossify.messages.models.Conversation
 import org.fossify.messages.models.Events
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.SearchResult
+import org.fossify.messages.helpers.MessageSearch
+import org.fossify.messages.helpers.SEARCH_INITIAL_KEYWORD
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -125,6 +127,10 @@ class MainActivity : SimpleActivity() {
 
         updateTextColors(binding.mainCoordinator)
         binding.searchHolder.setBackgroundColor(getProperBackgroundColor())
+        binding.searchMoreOptions.setTextColor(properTextColorForSearch())
+        binding.searchMoreOptions.compoundDrawablesRelative.forEach {
+            it?.mutate()?.setTint(getProperPrimaryColor())
+        }
 
         val properPrimaryColor = getProperPrimaryColor()
         binding.noConversationsPlaceholder2.setTextColor(properPrimaryColor)
@@ -160,6 +166,8 @@ class MainActivity : SimpleActivity() {
         binding.mainMenu.toggleHideOnScroll(true)
         binding.mainMenu.setupMenu()
 
+        binding.searchMoreOptions.setOnClickListener { launchAdvancedSearch() }
+
         binding.mainMenu.onSearchClosedListener = {
             fadeOutSearch()
         }
@@ -177,7 +185,7 @@ class MainActivity : SimpleActivity() {
 
         binding.mainMenu.requireToolbar().setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
-                R.id.advanced_search -> startActivity(Intent(this, SearchActivity::class.java))
+                R.id.advanced_search, R.id.advanced_search_menu -> launchAdvancedSearch()
                 R.id.scheduled_messages -> startActivity(Intent(this, ScheduledMessagesActivity::class.java))
                 R.id.auto_reply -> startActivity(Intent(this, AutoReplyActivity::class.java))
                 R.id.show_recycle_bin -> launchRecycleBin()
@@ -531,10 +539,11 @@ class MainActivity : SimpleActivity() {
         if (text.length >= 2) {
             ensureBackgroundThread {
                 val searchQuery = "%$text%"
-                val messages = messagesDB.getMessagesWithText(searchQuery)
+                // search the phone's whole SMS store, not only messages already loaded in the app
+                val hits = MessageSearch.search(this, text, null, null, null)
                 val conversations = conversationsDB.getConversationsWithText(searchQuery)
                 if (text == lastSearchedText) {
-                    showSearchResults(messages, conversations, text)
+                    showFullSearchResults(hits, conversations, text)
                 }
             }
         } else {
@@ -591,6 +600,10 @@ class MainActivity : SimpleActivity() {
             searchResults.add(searchResult)
         }
 
+        displaySearchResults(searchResults, searchedText)
+    }
+
+    private fun displaySearchResults(searchResults: ArrayList<SearchResult>, searchedText: String) {
         runOnUiThread {
             binding.searchResultsList.beVisibleIf(searchResults.isNotEmpty())
             binding.searchPlaceholder.beVisibleIf(searchResults.isEmpty())
@@ -612,6 +625,60 @@ class MainActivity : SimpleActivity() {
                 (currAdapter as SearchResultsAdapter).updateItems(searchResults, searchedText)
             }
         }
+    }
+
+    private fun properTextColorForSearch() = getProperTextColor()
+
+    private fun launchAdvancedSearch() {
+        Intent(this, SearchActivity::class.java).apply {
+            if (binding.mainMenu.isSearchOpen) {
+                putExtra(SEARCH_INITIAL_KEYWORD, lastSearchedText)
+            }
+            startActivity(this)
+        }
+    }
+
+    private fun showFullSearchResults(
+        hits: List<MessageSearch.Hit>,
+        conversations: List<Conversation>,
+        searchedText: String,
+    ) {
+        val labels = MessageSearch.getThreadLabels(this)
+        val searchResults = ArrayList<SearchResult>()
+        conversations.forEach { conversation ->
+            searchResults.add(
+                SearchResult(
+                    messageId = -1,
+                    title = conversation.title,
+                    snippet = conversation.phoneNumber,
+                    date = (conversation.date * 1000L).formatDateOrTime(
+                        context = this,
+                        hideTimeOnOtherDays = true,
+                        showCurrentYear = true
+                    ),
+                    threadId = conversation.threadId,
+                    photoUri = conversation.photoUri
+                )
+            )
+        }
+        hits.forEach { hit ->
+            val label = labels[hit.threadId]
+            searchResults.add(
+                SearchResult(
+                    messageId = hit.messageId,
+                    title = label?.first ?: hit.address,
+                    snippet = hit.body,
+                    date = hit.dateMillis.formatDateOrTime(
+                        context = this,
+                        hideTimeOnOtherDays = true,
+                        showCurrentYear = true
+                    ),
+                    threadId = hit.threadId,
+                    photoUri = label?.second.orEmpty()
+                )
+            )
+        }
+        displaySearchResults(searchResults, searchedText)
     }
 
     private fun launchRecycleBin() {

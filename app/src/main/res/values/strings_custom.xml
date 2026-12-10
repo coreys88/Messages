@@ -37,6 +37,8 @@
 
     <!-- Search -->
     <string name="advanced_search">Search messages</string>
+    <string name="advanced_search_menu">Search messages (dates &amp; times)</string>
+    <string name="search_more_options">Search by date &amp; time</string>
     <string name="search_in_conversation">Search this conversation</string>
     <string name="search_in_title">Search in %s</string>
     <string name="search_keyword_hint">Keyword (optional)</string>

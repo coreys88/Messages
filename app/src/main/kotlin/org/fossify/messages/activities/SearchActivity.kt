@@ -28,6 +28,7 @@ import org.fossify.messages.adapters.SearchResultsAdapter
 import org.fossify.messages.databinding.ActivitySearchBinding
 import org.fossify.messages.helpers.MessageSearch
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
+import org.fossify.messages.helpers.SEARCH_INITIAL_KEYWORD
 import org.fossify.messages.helpers.SEARCH_THREAD_TITLE
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_TITLE
@@ -90,7 +91,14 @@ class SearchActivity : SimpleActivity() {
             }
         }
         updateDateLabels()
-        handler.postDelayed({ showKeyboard(binding.searchKeyword) }, 250)
+        val initialKeyword = intent.getStringExtra(SEARCH_INITIAL_KEYWORD).orEmpty()
+        if (initialKeyword.isNotEmpty()) {
+            binding.searchKeyword.setText(initialKeyword)
+            binding.searchKeyword.setSelection(initialKeyword.length)
+            runSearch()
+        } else {
+            handler.postDelayed({ showKeyboard(binding.searchKeyword) }, 250)
+        }
     }
 
     override fun onResume() {

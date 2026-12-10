@@ -96,9 +96,26 @@
             android:visibility="gone">
 
             <org.fossify.commons.views.MyTextView
+                android:id="@+id/search_more_options"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_alignParentTop="true"
+                android:layout_marginStart="@dimen/activity_margin"
+                android:layout_marginTop="@dimen/medium_margin"
+                android:layout_marginBottom="@dimen/small_margin"
+                android:background="@drawable/bg_chip"
+                android:drawablePadding="@dimen/medium_margin"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="@dimen/activity_margin"
+                android:text="@string/search_more_options"
+                android:textSize="@dimen/normal_text_size"
+                app:drawableStartCompat="@drawable/ic_filter_vector" />
+
+            <org.fossify.commons.views.MyTextView
                 android:id="@+id/search_placeholder"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_below="@+id/search_more_options"
                 android:layout_centerHorizontal="true"
                 android:layout_marginTop="@dimen/activity_margin"
                 android:alpha="0.8"
@@ -129,6 +146,7 @@
                 android:id="@+id/search_results_list"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:layout_below="@+id/search_more_options"
                 android:clipToPadding="false"
                 android:scrollbars="vertical"
                 app:layoutManager="org.fossify.commons.views.MyLinearLayoutManager" />
