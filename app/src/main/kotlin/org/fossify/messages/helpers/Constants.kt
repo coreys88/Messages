@@ -162,3 +162,20 @@ const val UNREAD_REMINDER_MINUTES = "unread_reminder_minutes"
 const val UNREAD_REMINDER_REPEATS = "unread_reminder_repeats"
 const val EXTRA_REMINDER_COUNT = "extra_reminder_count"
 const val REMINDER_REPEAT_UNTIL_READ = 0
+
+// Custom additions: automatic backups
+const val BACKUP_ENABLED = "backup_enabled"
+const val BACKUP_FOLDER_URI = "backup_folder_uri"
+const val BACKUP_FREQUENCY = "backup_frequency"
+const val BACKUP_HOUR = "backup_hour"
+const val BACKUP_MINUTE = "backup_minute"
+const val BACKUP_INCLUDE_SMS = "backup_include_sms"
+const val BACKUP_INCLUDE_MMS = "backup_include_mms"
+const val BACKUP_KEEP_COUNT = "backup_keep_count"
+const val BACKUP_WIFI_ONLY = "backup_wifi_only"
+const val BACKUP_LAST_TIME = "backup_last_time"
+const val BACKUP_LAST_RESULT = "backup_last_result"
+const val BACKUP_FREQ_DAILY = 1
+const val BACKUP_FREQ_WEEKLY = 7
+const val BACKUP_FREQ_MONTHLY = 30
+const val BACKUP_FILE_PREFIX = "Messages-backup-"

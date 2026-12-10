@@ -115,4 +115,37 @@
     <string name="unread_reminder_once">Once</string>
     <string name="unread_reminder_times">%d times</string>
     <string name="unread_reminder_until_read">Until I read it</string>
+
+    <!-- Automatic backups -->
+    <string name="backup_title">Automatic backup</string>
+    <string name="backup_intro">Exports your message history on a schedule to a folder you choose. Pick a Proton Drive folder to back up straight to Proton Drive.</string>
+    <string name="backup_enable">Back up automatically</string>
+    <string name="backup_folder">Backup folder</string>
+    <string name="backup_folder_none">Not set, tap to choose (e.g. a Proton Drive folder)</string>
+    <string name="backup_frequency">How often</string>
+    <string name="backup_daily">Every day</string>
+    <string name="backup_weekly">Every week</string>
+    <string name="backup_monthly">Every 30 days</string>
+    <string name="backup_time">Around this time</string>
+    <string name="backup_what_section">What to back up</string>
+    <string name="backup_include_sms">Text messages</string>
+    <string name="backup_include_mms">Picture messages (much larger files)</string>
+    <string name="backup_keep">Backups to keep</string>
+    <string name="backup_keep_all">Keep all</string>
+    <string name="backup_keep_n">Newest %d</string>
+    <string name="backup_wifi_only">Only back up on Wi-Fi</string>
+    <string name="backup_status_section">Status</string>
+    <string name="backup_now">Back up now</string>
+    <string name="backup_started">Backup started</string>
+    <string name="backup_never">No backup yet</string>
+    <string name="backup_last_ok">Last backup: %s ✓</string>
+    <string name="backup_last_failed">Last attempt %1$s failed: %2$s</string>
+    <string name="backup_next">Next backup: around %s</string>
+    <string name="backup_restore_note">To restore, open Settings → Import messages and pick a backup file. Backups are not encrypted while they are on your phone; Proton Drive encrypts them once uploaded.</string>
+    <string name="backup_failed_title">Message backup failed</string>
+    <string name="backup_error_no_folder">No backup folder chosen</string>
+    <string name="backup_error_nothing">Nothing selected to back up</string>
+    <string name="backup_error_folder_access">Can\'t write to the backup folder. Choose it again in Automatic backup.</string>
+    <string name="backup_error_empty">There are no messages to back up</string>
+    <string name="backup_pick_folder_first">Choose a backup folder first</string>
 </resources>

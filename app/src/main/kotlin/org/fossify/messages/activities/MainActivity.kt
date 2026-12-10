@@ -189,6 +189,7 @@ class MainActivity : SimpleActivity() {
                 R.id.scheduled_messages -> startActivity(Intent(this, ScheduledMessagesActivity::class.java))
                 R.id.auto_reply -> startActivity(Intent(this, AutoReplyActivity::class.java))
                 R.id.info_log -> startActivity(Intent(this, InfoLogActivity::class.java))
+                R.id.auto_backup -> startActivity(Intent(this, BackupActivity::class.java))
                 R.id.show_recycle_bin -> launchRecycleBin()
                 R.id.show_archived -> launchArchivedConversations()
                 R.id.settings -> launchSettings()

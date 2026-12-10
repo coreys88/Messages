@@ -113,6 +113,7 @@ class SettingsActivity : SimpleActivity() {
         setupSendDelay()
         setupAutoReply()
         setupInfoLog()
+        setupBackup()
         setupCopyCode()
         setupSendOnEnter()
         setupEnableDeliveryReports()
@@ -298,6 +299,17 @@ class SettingsActivity : SimpleActivity() {
         )
         settingsInfoLogHolder.setOnClickListener {
             startActivity(Intent(this@SettingsActivity, InfoLogActivity::class.java))
+        }
+    }
+
+    private fun setupBackup() = binding.apply {
+        settingsBackup.text = if (config.backupEnabled && config.backupFolderUri.isNotEmpty()) {
+            getString(R.string.backup_enable)
+        } else {
+            getString(R.string.auto_reply_rule_off)
+        }
+        settingsBackupHolder.setOnClickListener {
+            startActivity(Intent(this@SettingsActivity, BackupActivity::class.java))
         }
     }
 

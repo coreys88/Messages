@@ -257,4 +257,51 @@ class Config(context: Context) : BaseConfig(context) {
     var unreadReminderRepeats: Int
         get() = prefs.getInt(UNREAD_REMINDER_REPEATS, 1)
         set(value) = prefs.edit().putInt(UNREAD_REMINDER_REPEATS, value).apply()
+
+    // ---- Automatic backups ----
+    var backupEnabled: Boolean
+        get() = prefs.getBoolean(BACKUP_ENABLED, false)
+        set(value) = prefs.edit().putBoolean(BACKUP_ENABLED, value).apply()
+
+    var backupFolderUri: String
+        get() = prefs.getString(BACKUP_FOLDER_URI, "")!!
+        set(value) = prefs.edit().putString(BACKUP_FOLDER_URI, value).apply()
+
+    var backupFrequency: Int
+        get() = prefs.getInt(BACKUP_FREQUENCY, BACKUP_FREQ_DAILY)
+        set(value) = prefs.edit().putInt(BACKUP_FREQUENCY, value).apply()
+
+    var backupHour: Int
+        get() = prefs.getInt(BACKUP_HOUR, 3)
+        set(value) = prefs.edit().putInt(BACKUP_HOUR, value).apply()
+
+    var backupMinute: Int
+        get() = prefs.getInt(BACKUP_MINUTE, 0)
+        set(value) = prefs.edit().putInt(BACKUP_MINUTE, value).apply()
+
+    var backupIncludeSms: Boolean
+        get() = prefs.getBoolean(BACKUP_INCLUDE_SMS, true)
+        set(value) = prefs.edit().putBoolean(BACKUP_INCLUDE_SMS, value).apply()
+
+    var backupIncludeMms: Boolean
+        get() = prefs.getBoolean(BACKUP_INCLUDE_MMS, false)
+        set(value) = prefs.edit().putBoolean(BACKUP_INCLUDE_MMS, value).apply()
+
+    /** How many backups to keep in the folder; 0 keeps all. */
+    var backupKeepCount: Int
+        get() = prefs.getInt(BACKUP_KEEP_COUNT, 5)
+        set(value) = prefs.edit().putInt(BACKUP_KEEP_COUNT, value).apply()
+
+    var backupWifiOnly: Boolean
+        get() = prefs.getBoolean(BACKUP_WIFI_ONLY, false)
+        set(value) = prefs.edit().putBoolean(BACKUP_WIFI_ONLY, value).apply()
+
+    var backupLastTime: Long
+        get() = prefs.getLong(BACKUP_LAST_TIME, 0L)
+        set(value) = prefs.edit().putLong(BACKUP_LAST_TIME, value).apply()
+
+    /** "" = success, otherwise the error message of the last attempt. */
+    var backupLastResult: String
+        get() = prefs.getString(BACKUP_LAST_RESULT, "")!!
+        set(value) = prefs.edit().putString(BACKUP_LAST_RESULT, value).apply()
 }

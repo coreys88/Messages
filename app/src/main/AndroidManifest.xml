@@ -184,6 +184,13 @@
             android:parentActivityName=".activities.InfoLogActivity" />
 
         <activity
+            android:name=".activities.BackupActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="@string/backup_title"
+            android:parentActivityName=".activities.SettingsActivity" />
+
+        <activity
             android:name=".activities.ManageBlockedKeywordsActivity"
             android:configChanges="orientation"
             android:exported="false"

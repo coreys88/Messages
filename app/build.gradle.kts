@@ -140,6 +140,7 @@ detekt {
 }
 
 dependencies {
+    implementation(libs.androidx.work.runtime)
     implementation(libs.fossify.commons)
     implementation(libs.eventbus)
     implementation(libs.indicator.fast.scroll)
