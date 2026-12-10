@@ -170,6 +170,20 @@
             android:parentActivityName=".activities.ScheduledMessagesActivity" />
 
         <activity
+            android:name=".activities.InfoLogActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="@string/info_log_title"
+            android:parentActivityName=".activities.MainActivity" />
+
+        <activity
+            android:name=".activities.InfoLogViewerActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="@string/info_log_title"
+            android:parentActivityName=".activities.InfoLogActivity" />
+
+        <activity
             android:name=".activities.ManageBlockedKeywordsActivity"
             android:configChanges="orientation"
             android:exported="false"
@@ -263,6 +277,10 @@
 
         <receiver
             android:name=".receivers.AutoReplyReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".receivers.CopyCodeReceiver"
             android:exported="false" />
 
         <receiver

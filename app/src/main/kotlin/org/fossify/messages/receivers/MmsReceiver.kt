@@ -23,6 +23,7 @@ import org.fossify.messages.extensions.updateConversationArchivedStatus
 import org.fossify.messages.helpers.ReceiverUtils.isMessageFilteredOut
 import org.fossify.messages.helpers.refreshConversations
 import org.fossify.messages.helpers.AutoReplyHelper
+import org.fossify.messages.helpers.InfoLog
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Message
 
@@ -92,6 +93,8 @@ class MmsReceiver : MmsReceivedReceiver() {
             threadId = mms.threadId,
             bitmap = glideBitmap
         )
+
+        InfoLog.maybeRecord(context, senderName, address, mms.body, mms.millis())
 
         // only auto-reply to one-on-one picture messages, never to group conversations
         if (mms.participants.size <= 1) {

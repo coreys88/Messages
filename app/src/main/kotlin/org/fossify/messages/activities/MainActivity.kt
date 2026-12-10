@@ -188,6 +188,7 @@ class MainActivity : SimpleActivity() {
                 R.id.advanced_search, R.id.advanced_search_menu -> launchAdvancedSearch()
                 R.id.scheduled_messages -> startActivity(Intent(this, ScheduledMessagesActivity::class.java))
                 R.id.auto_reply -> startActivity(Intent(this, AutoReplyActivity::class.java))
+                R.id.info_log -> startActivity(Intent(this, InfoLogActivity::class.java))
                 R.id.show_recycle_bin -> launchRecycleBin()
                 R.id.show_archived -> launchArchivedConversations()
                 R.id.settings -> launchSettings()

@@ -70,4 +70,37 @@
     <string name="broadcast_confirm_send">Send this message to %d conversations now?</string>
     <string name="cancel_scheduled_message_confirm">Cancel this scheduled message?</string>
     <string name="scheduled_for">Scheduled for %s</string>
+
+    <!-- Copy verification code -->
+    <string name="verification_code">Verification code</string>
+    <string name="copy_code">Copy code</string>
+    <string name="copy_code_action">Copy %s</string>
+    <string name="code_copied">Copied %s</string>
+    <string name="copy_code_setting">Show a Copy code button for verification codes</string>
+
+    <!-- Saved info log -->
+    <string name="info_log_title">Saved info</string>
+    <string name="info_log_menu">Saved info from contacts</string>
+    <string name="info_log_this_contact">Saved info from this contact</string>
+    <string name="info_log_enable">Save numbers and addresses people send me</string>
+    <string name="info_log_save_phones">Phone numbers</string>
+    <string name="info_log_save_addresses">Addresses</string>
+    <string name="info_log_save_numbers">Other strings of 4 or more digits</string>
+    <string name="info_log_skip_codes">Ignore verification-code messages</string>
+    <string name="info_log_include_message">Include the full message</string>
+    <string name="info_log_what_section">What to save</string>
+    <string name="info_log_files_section">Contacts</string>
+    <string name="info_log_folder">Also save the files to a folder</string>
+    <string name="info_log_folder_none">Not set, files are only kept in the app</string>
+    <string name="info_log_folder_stop">Stop saving to this folder</string>
+    <string name="info_log_folder_info">Pick a folder such as Documents to open the files in other apps. Each contact gets one text file that grows over time.</string>
+    <string name="info_log_no_files">Nothing saved yet. When someone texts you a phone number, address or a string of numbers, it\'s added to a dated document under their name.</string>
+    <string name="info_log_empty_contact">Nothing saved from this contact yet</string>
+    <string name="info_log_file_title">Info from %s</string>
+    <string name="info_log_phone">Phone number</string>
+    <string name="info_log_address">Address</string>
+    <string name="info_log_number">Number</string>
+    <string name="info_log_message">Message</string>
+    <string name="info_log_delete_confirm">Delete the saved info document for %s? Copies in your chosen folder are kept.</string>
+    <string name="info_log_entries">Updated %s</string>
 </resources>

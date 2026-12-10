@@ -208,4 +208,38 @@ class Config(context: Context) : BaseConfig(context) {
     var sendDelaySeconds: Int
         get() = prefs.getInt(SEND_DELAY_SECONDS, 0)
         set(value) = prefs.edit().putInt(SEND_DELAY_SECONDS, value.coerceIn(0, 15)).apply()
+
+    // ---- Copy verification code ----
+    var copyCodeEnabled: Boolean
+        get() = prefs.getBoolean(COPY_CODE_ENABLED, true)
+        set(value) = prefs.edit().putBoolean(COPY_CODE_ENABLED, value).apply()
+
+    // ---- Saved info log ----
+    var infoLogEnabled: Boolean
+        get() = prefs.getBoolean(INFO_LOG_ENABLED, true)
+        set(value) = prefs.edit().putBoolean(INFO_LOG_ENABLED, value).apply()
+
+    var infoLogPhones: Boolean
+        get() = prefs.getBoolean(INFO_LOG_PHONES, true)
+        set(value) = prefs.edit().putBoolean(INFO_LOG_PHONES, value).apply()
+
+    var infoLogAddresses: Boolean
+        get() = prefs.getBoolean(INFO_LOG_ADDRESSES, true)
+        set(value) = prefs.edit().putBoolean(INFO_LOG_ADDRESSES, value).apply()
+
+    var infoLogNumbers: Boolean
+        get() = prefs.getBoolean(INFO_LOG_NUMBERS, true)
+        set(value) = prefs.edit().putBoolean(INFO_LOG_NUMBERS, value).apply()
+
+    var infoLogSkipCodes: Boolean
+        get() = prefs.getBoolean(INFO_LOG_SKIP_CODES, true)
+        set(value) = prefs.edit().putBoolean(INFO_LOG_SKIP_CODES, value).apply()
+
+    var infoLogIncludeMessage: Boolean
+        get() = prefs.getBoolean(INFO_LOG_INCLUDE_MESSAGE, true)
+        set(value) = prefs.edit().putBoolean(INFO_LOG_INCLUDE_MESSAGE, value).apply()
+
+    var infoLogFolderUri: String
+        get() = prefs.getString(INFO_LOG_FOLDER_URI, "")!!
+        set(value) = prefs.edit().putString(INFO_LOG_FOLDER_URI, value).apply()
 }

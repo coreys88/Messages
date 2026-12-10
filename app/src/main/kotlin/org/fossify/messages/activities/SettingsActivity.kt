@@ -111,6 +111,8 @@ class SettingsActivity : SimpleActivity() {
         setupUseSimpleCharacters()
         setupSendDelay()
         setupAutoReply()
+        setupInfoLog()
+        setupCopyCode()
         setupSendOnEnter()
         setupEnableDeliveryReports()
         setupSendLongMessageAsMMS()
@@ -285,6 +287,23 @@ class SettingsActivity : SimpleActivity() {
         }
         settingsAutoReplyHolder.setOnClickListener {
             startActivity(Intent(this@SettingsActivity, AutoReplyActivity::class.java))
+        }
+    }
+
+    private fun setupInfoLog() = binding.apply {
+        settingsInfoLog.text = getString(
+            if (config.infoLogEnabled) R.string.info_log_enable else R.string.auto_reply_rule_off
+        )
+        settingsInfoLogHolder.setOnClickListener {
+            startActivity(Intent(this@SettingsActivity, InfoLogActivity::class.java))
+        }
+    }
+
+    private fun setupCopyCode() = binding.apply {
+        settingsCopyCode.isChecked = config.copyCodeEnabled
+        settingsCopyCodeHolder.setOnClickListener {
+            settingsCopyCode.toggle()
+            config.copyCodeEnabled = settingsCopyCode.isChecked
         }
     }
 

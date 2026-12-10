@@ -47,6 +47,8 @@ import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.R
+import org.fossify.messages.helpers.MessageInfoExtractor
+import org.fossify.messages.helpers.copyCodeToClipboard
 import org.fossify.messages.activities.NewConversationActivity
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
@@ -129,6 +131,8 @@ class ThreadAdapter(
 
         menu.apply {
             findItem(R.id.cab_copy_to_clipboard).isVisible = hasText
+            findItem(R.id.cab_copy_code).isVisible = isOneItemSelected &&
+                selectedMessages.firstOrNull()?.let { MessageInfoExtractor.findVerificationCode(it.body) } != null
             findItem(R.id.cab_save_as).isVisible = showSaveAs
             findItem(R.id.cab_share).isVisible = isOneItemSelected && hasText
             findItem(R.id.cab_forward_message).isVisible = isOneItemSelected
@@ -145,6 +149,12 @@ class ThreadAdapter(
 
         when (id) {
             R.id.cab_copy_to_clipboard -> copyToClipboard()
+            R.id.cab_copy_code -> {
+                getSelectedItems().filterIsInstance<Message>().firstOrNull()
+                    ?.let { MessageInfoExtractor.findVerificationCode(it.body) }
+                    ?.let { activity.copyCodeToClipboard(it) }
+                finishActMode()
+            }
             R.id.cab_save_as -> saveAs()
             R.id.cab_share -> shareText()
             R.id.cab_forward_message -> forwardMessage()

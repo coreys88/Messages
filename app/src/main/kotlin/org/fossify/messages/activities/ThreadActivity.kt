@@ -377,6 +377,7 @@ class ThreadActivity : SimpleActivity() {
             findItem(R.id.manage_people).isVisible = !isSpecialNumber() && !isRecycleBin
             findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty() && !isRecycleBin
             findItem(R.id.search_in_conversation).isVisible = threadItems.isNotEmpty() && !isRecycleBin
+            findItem(R.id.info_log_conversation).isVisible = participants.size == 1 && !isRecycleBin
             findItem(R.id.auto_reply_conversation).isVisible =
                 participants.size == 1 && !isSpecialNumber() && !isRecycleBin && conversation != null
 
@@ -410,6 +411,7 @@ class ThreadActivity : SimpleActivity() {
             R.id.manage_people -> managePeople()
             R.id.mark_as_unread -> markAsUnread()
             R.id.search_in_conversation -> launchSearchInConversation()
+            R.id.info_log_conversation -> launchInfoLogForContact()
             R.id.auto_reply_conversation -> AutoReplyThreadDialog(
                 activity = this,
                 threadId = threadId,
@@ -1689,6 +1691,20 @@ class ThreadActivity : SimpleActivity() {
         threadSendMessage.isEnabled = !locked
         threadTypeMessage.alpha = if (locked) 0.5f else 1f
         threadAttachmentsRecyclerview.alpha = if (locked) 0.5f else 1f
+    }
+
+    private fun launchInfoLogForContact() {
+        val participant = participants.firstOrNull() ?: return
+        val address = participant.phoneNumbers.firstOrNull()?.value.orEmpty()
+        // the receiver files documents under the contact name it saw, or the number for unknown senders
+        val name = participant.name.ifBlank { address }
+        Intent(this, InfoLogViewerActivity::class.java).apply {
+            val byName = org.fossify.messages.helpers.InfoLog.fileFor(this@ThreadActivity, name)
+            val byNumber = org.fossify.messages.helpers.InfoLog.fileFor(this@ThreadActivity, address)
+            val file = if (!byName.exists() && byNumber.exists()) byNumber else byName
+            putExtra(org.fossify.messages.helpers.EXTRA_INFO_LOG_FILE, file.absolutePath)
+            startActivity(this)
+        }
     }
 
     private fun launchSearchInConversation() {

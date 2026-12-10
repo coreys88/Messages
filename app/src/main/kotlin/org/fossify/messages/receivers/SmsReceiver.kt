@@ -23,6 +23,7 @@ import org.fossify.messages.extensions.shouldUnarchive
 import org.fossify.messages.extensions.showReceivedMessageNotification
 import org.fossify.messages.extensions.updateConversationArchivedStatus
 import org.fossify.messages.helpers.AutoReplyHelper
+import org.fossify.messages.helpers.InfoLog
 import org.fossify.messages.helpers.ReceiverUtils.isMessageFilteredOut
 import org.fossify.messages.helpers.refreshConversations
 import org.fossify.messages.helpers.refreshMessages
@@ -154,6 +155,7 @@ class SmsReceiver : BroadcastReceiver() {
             bitmap = bitmap
         )
 
+        InfoLog.maybeRecord(context, senderName, address, body, date)
         AutoReplyHelper.maybeAutoReply(context, address, threadId, subscriptionId)
     }
 }

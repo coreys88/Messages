@@ -153,6 +153,29 @@ class NotificationHelper(private val context: Context) {
             setSound(soundUri, AudioManager.STREAM_NOTIFICATION)
         }
 
+        // one-tap "Copy code" for verification messages, shown first so it's always visible
+        val verificationCode = if (context.config.copyCodeEnabled) {
+            MessageInfoExtractor.findVerificationCode(body)
+        } else {
+            null
+        }
+        if (verificationCode != null) {
+            val copyIntent = Intent(context, org.fossify.messages.receivers.CopyCodeReceiver::class.java).apply {
+                putExtra(EXTRA_CODE, verificationCode)
+            }
+            val copyPendingIntent = PendingIntent.getBroadcast(
+                context,
+                notificationId + 7919,
+                copyIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            builder.addAction(
+                org.fossify.commons.R.drawable.ic_copy_vector,
+                context.getString(R.string.copy_code_action, verificationCode),
+                copyPendingIntent
+            )
+        }
+
         if (replyAction != null && context.config.lockScreenVisibilitySetting == LOCK_SCREEN_SENDER_MESSAGE) {
             builder.addAction(replyAction)
         }

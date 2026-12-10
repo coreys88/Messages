@@ -16,6 +16,11 @@
         android:title="@string/search_in_conversation"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/info_log_conversation"
+        android:showAsAction="never"
+        android:title="@string/info_log_this_contact"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/auto_reply_conversation"
         android:showAsAction="never"
         android:title="@string/auto_reply_for_conversation"

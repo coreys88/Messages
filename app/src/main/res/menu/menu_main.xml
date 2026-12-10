@@ -20,6 +20,11 @@
         android:title="@string/scheduled_messages"
         app:showAsAction="never" />
     <item
+        android:id="@+id/info_log"
+        android:showAsAction="never"
+        android:title="@string/info_log_menu"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/auto_reply"
         android:showAsAction="never"
         android:title="@string/auto_reply"
