@@ -274,6 +274,43 @@
 
             </RelativeLayout>
 
+            <RelativeLayout
+                android:id="@+id/settings_upstream_check_holder"
+                style="@style/SettingsHolderSwitchStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <org.fossify.commons.views.MyMaterialSwitch
+                    android:id="@+id/settings_upstream_check"
+                    style="@style/SettingsSwitchStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/upstream_check" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/settings_upstream_now_holder"
+                style="@style/SettingsHolderTextViewStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <org.fossify.commons.views.MyTextView
+                    android:id="@+id/settings_upstream_now_label"
+                    style="@style/SettingsTextLabelStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/upstream_check_now" />
+
+                <org.fossify.commons.views.MyTextView
+                    android:id="@+id/settings_upstream_status"
+                    style="@style/SettingsTextValueStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/settings_upstream_now_label" />
+
+            </RelativeLayout>
+
             <include
                 android:id="@+id/settings_notifications_divider"
                 layout="@layout/divider" />

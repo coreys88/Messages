@@ -319,4 +319,24 @@ class Config(context: Context) : BaseConfig(context) {
             BACKUP_DEST_UPLOAD -> true
             else -> backupFolderUri.isNotEmpty()
         }
+
+    var upstreamCheckEnabled: Boolean
+        get() = prefs.getBoolean("upstream_check_enabled", true)
+        set(value) = prefs.edit().putBoolean("upstream_check_enabled", value).apply()
+
+    var upstreamLatestVersion: String
+        get() = prefs.getString("upstream_latest_version", "")!!
+        set(value) = prefs.edit().putString("upstream_latest_version", value).apply()
+
+    var upstreamLatestUrl: String
+        get() = prefs.getString("upstream_latest_url", "")!!
+        set(value) = prefs.edit().putString("upstream_latest_url", value).apply()
+
+    var upstreamNotifiedVersion: String
+        get() = prefs.getString("upstream_notified_version", "")!!
+        set(value) = prefs.edit().putString("upstream_notified_version", value).apply()
+
+    var upstreamLastCheck: Long
+        get() = prefs.getLong("upstream_last_check", 0L)
+        set(value) = prefs.edit().putLong("upstream_last_check", value).apply()
 }

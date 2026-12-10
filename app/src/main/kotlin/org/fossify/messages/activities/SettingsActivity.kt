@@ -122,6 +122,7 @@ class SettingsActivity : SimpleActivity() {
         setupKeepConversationsArchived()
         setupLockScreenVisibility()
         setupUnreadReminder()
+        setupUpstreamCheck()
         setupMMSFileSizeLimit()
         setupUseRecycleBin()
         setupEmptyRecycleBin()
@@ -373,6 +374,43 @@ class SettingsActivity : SimpleActivity() {
             RadioGroupDialog(this@SettingsActivity, items, config.lockScreenVisibilitySetting) {
                 config.lockScreenVisibilitySetting = it as Int
                 settingsLockScreenVisibility.text = getLockScreenVisibilityText()
+            }
+        }
+    }
+
+    private fun setupUpstreamCheck() = binding.apply {
+        val checker = org.fossify.messages.helpers.UpstreamUpdateChecker
+        fun status() {
+            val latest = config.upstreamLatestVersion
+            settingsUpstreamStatus.text = if (latest.isEmpty() || config.upstreamLastCheck == 0L) {
+                getString(R.string.upstream_status, checker.baseVersion)
+            } else {
+                val checked = android.text.format.DateUtils.getRelativeTimeSpanString(config.upstreamLastCheck)
+                getString(R.string.upstream_status_latest, checker.baseVersion, latest, checked)
+            }
+        }
+        status()
+        settingsUpstreamCheck.isChecked = config.upstreamCheckEnabled
+        settingsUpstreamCheckHolder.setOnClickListener {
+            settingsUpstreamCheck.toggle()
+            config.upstreamCheckEnabled = settingsUpstreamCheck.isChecked
+            checker.schedule(this@SettingsActivity)
+        }
+        settingsUpstreamNowHolder.setOnClickListener {
+            org.fossify.commons.helpers.ensureBackgroundThread {
+                val latest = checker.check(this@SettingsActivity, notify = false)
+                runOnUiThread {
+                    status()
+                    when {
+                        latest == null -> toast(R.string.upstream_check_failed, android.widget.Toast.LENGTH_LONG)
+                        checker.isNewer(latest.version, checker.baseVersion) -> {
+                            toast(getString(R.string.upstream_newer_available, latest.version, checker.baseVersion), android.widget.Toast.LENGTH_LONG)
+                            checker.openReleasePage(this@SettingsActivity, latest.url)
+                        }
+
+                        else -> toast(getString(R.string.upstream_up_to_date, latest.version))
+                    }
+                }
             }
         }
     }

@@ -161,4 +161,15 @@
     <string name="backup_ready_title">Message backup ready</string>
     <string name="backup_ready_text">Tap to upload it to Proton Drive</string>
     <string name="backup_no_local">No backup saved yet. Tap Back up now first.</string>
+    <string name="upstream_updates">Fossify updates</string>
+    <string name="upstream_check">Notify me when Fossify releases a new version</string>
+    <string name="upstream_check_now">Check for a Fossify update now</string>
+    <string name="upstream_status">Messages+ is based on Fossify %1$s</string>
+    <string name="upstream_status_latest">Messages+ is based on Fossify %1$s. Latest Fossify release: %2$s (checked %3$s)</string>
+    <string name="upstream_up_to_date">You\'re up to date: Fossify %s is the latest release</string>
+    <string name="upstream_newer_available">Fossify %1$s is out (Messages+ is based on %2$s)</string>
+    <string name="upstream_check_failed">Couldn\'t reach GitHub. Check your connection, or that Messages+ is allowed network access.</string>
+    <string name="upstream_channel">Fossify updates</string>
+    <string name="upstream_notification_title">New Fossify Messages version</string>
+    <string name="upstream_notification_text">Fossify %1$s is out. Messages+ is based on %2$s. Ask Claude to bring the update into Messages+. Tap to see what\'s new.</string>
 </resources>
