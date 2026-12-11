@@ -14,4 +14,6 @@
     <dimen name="attachment_button_height">96dp</dimen>
     <dimen name="attachment_button_width">90dp</dimen>
     <dimen name="default_keyboard_height">250dp</dimen>
+    <dimen name="composer_padding_horizontal">16dp</dimen>
+    <dimen name="composer_counter_gap">16dp</dimen>
 </resources>

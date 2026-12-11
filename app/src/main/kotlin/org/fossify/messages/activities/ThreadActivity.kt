@@ -892,7 +892,17 @@ class ThreadActivity : SimpleActivity() {
             threadMessagesFastscroller.updateColors(properPrimaryColor)
 
             threadCharacterCounter.beVisibleIf(config.showCharacterCounter)
-            threadCharacterCounter.setTextSize(TypedValue.COMPLEX_UNIT_PX, getTextSize())
+            // reserve a fixed strip on the right of the field for the counter, so typing never reflows the layout
+            val basePaddingEnd = resources.getDimensionPixelSize(R.dimen.composer_padding_horizontal)
+            val counterSpace = if (config.showCharacterCounter) {
+                threadCharacterCounter.paint.measureText("999/9").toInt() + resources.getDimensionPixelSize(R.dimen.composer_counter_gap)
+            } else {
+                0
+            }
+            threadTypeMessage.setPaddingRelative(
+                threadTypeMessage.paddingStart, threadTypeMessage.paddingTop,
+                basePaddingEnd + counterSpace, threadTypeMessage.paddingBottom
+            )
 
             threadTypeMessage.setTextSize(TypedValue.COMPLEX_UNIT_PX, getTextSize())
             threadSendMessage.setOnClickListener {
@@ -1686,8 +1696,22 @@ class ThreadActivity : SimpleActivity() {
         if (delayedSendTick != null) finishDelayedSend()
     }
 
+    private var savedComposerFilters: Array<android.text.InputFilter>? = null
+
     private fun setComposerLocked(locked: Boolean) = binding.messageHolder.apply {
-        threadTypeMessage.isEnabled = !locked
+        // Block edits with a filter instead of disabling the field: disabling it drops focus and
+        // closes the keyboard, which made the whole screen jump when sending.
+        if (locked) {
+            if (savedComposerFilters == null) {
+                savedComposerFilters = threadTypeMessage.filters
+                threadTypeMessage.filters = arrayOf(android.text.InputFilter { _, _, _, dest, dstart, dend ->
+                    dest.subSequence(dstart, dend)
+                })
+            }
+        } else {
+            savedComposerFilters?.let { threadTypeMessage.filters = it }
+            savedComposerFilters = null
+        }
         threadAddAttachment.isEnabled = !locked
         threadSendMessage.isEnabled = !locked
         threadTypeMessage.alpha = if (locked) 0.5f else 1f
