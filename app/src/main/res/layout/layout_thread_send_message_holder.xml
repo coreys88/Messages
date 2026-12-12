@@ -226,7 +226,7 @@
         android:layout_height="@dimen/normal_icon_size"
         android:layout_marginEnd="@dimen/small_margin"
         android:alpha="0.4"
-        android:background="@drawable/bg_send_button"
+        android:background="?selectableItemBackgroundBorderless"
         android:clickable="false"
         android:contentDescription="@string/ok"
         android:drawableTop="@drawable/ic_send_vector"

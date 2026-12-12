@@ -876,12 +876,10 @@ class ThreadActivity : SimpleActivity() {
         val textColor = getProperTextColor()
 
         binding.messageHolder.apply {
-            // modern look: round send button filled with the accent color
-            val sendContentColor = getProperPrimaryColor().getContrastColor()
-            threadSendMessage.background?.mutate()?.applyColorFilter(getProperPrimaryColor())
-            threadSendMessage.setTextColor(sendContentColor)
+            // plain send button: icon and SMS/MMS label in the text color, no filled circle
+            threadSendMessage.setTextColor(textColor)
             threadSendMessage.compoundDrawables.forEach {
-                it?.applyColorFilter(sendContentColor)
+                it?.applyColorFilter(textColor)
             }
             threadTypeMessage.background?.mutate()?.applyColorFilter(textColor.adjustAlpha(0.08f))
 
@@ -2175,7 +2173,7 @@ class ThreadActivity : SimpleActivity() {
             R.drawable.ic_send_vector
         }
         ResourcesCompat.getDrawable(resources, drawableResId, theme)?.apply {
-            applyColorFilter(getProperPrimaryColor().getContrastColor())
+            applyColorFilter(getProperTextColor())
             binding.messageHolder.threadSendMessage.setCompoundDrawablesWithIntrinsicBounds(
                 null, this, null, null
             )
