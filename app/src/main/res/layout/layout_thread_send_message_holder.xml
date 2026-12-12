@@ -8,6 +8,8 @@
 
     <LinearLayout
         android:id="@+id/send_delay_holder"
+        app:layout_constraintBottom_toTopOf="@id/scheduled_message_holder"
+        app:layout_constraintVertical_chainStyle="packed"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/normal_margin"
@@ -114,6 +116,7 @@
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/thread_attachments_recyclerview"
+        app:layout_constraintTop_toBottomOf="@id/scheduled_message_holder"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/tiny_margin"
@@ -149,6 +152,7 @@
 
     <org.fossify.commons.views.MyEditText
         android:id="@+id/thread_type_message"
+        app:layout_constraintTop_toBottomOf="@id/thread_attachments_recyclerview"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/small_margin"
@@ -235,6 +239,7 @@
 
     <View
         android:id="@+id/attachment_picker_divider"
+        app:layout_constraintTop_toBottomOf="@id/thread_type_message"
         android:layout_width="match_parent"
         android:layout_height="@dimen/divider_height"
         android:layout_alignParentStart="true"
@@ -245,6 +250,7 @@
 
     <ScrollView
         android:id="@+id/attachment_picker_holder"
+        app:layout_constraintTop_toBottomOf="@id/attachment_picker_divider"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/small_margin"
