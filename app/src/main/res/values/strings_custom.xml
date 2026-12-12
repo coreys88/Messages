@@ -172,4 +172,10 @@
     <string name="upstream_channel">Fossify updates</string>
     <string name="upstream_notification_title">New Fossify Messages version</string>
     <string name="upstream_notification_text">Fossify %1$s is out. Messages+ is based on %2$s. Ask Claude to bring the update into Messages+. Tap to see what\'s new.</string>
+    <string name="menu_search_messages">Search Messages</string>
+    <string name="menu_scheduled_messages">Scheduled Messages</string>
+    <string name="menu_received_info">Received Info Data Store</string>
+    <string name="menu_auto_reply">Auto Reply</string>
+    <string name="menu_archived_messages">Archived Messages</string>
+    <string name="open_recycle_bin">Open the recycle bin</string>
 </resources>

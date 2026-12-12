@@ -7,42 +7,32 @@
         android:id="@+id/advanced_search"
         android:icon="@drawable/ic_globe_vector"
         android:showAsAction="always"
-        android:title="@string/advanced_search"
+        android:title="@string/menu_search_messages"
         app:showAsAction="always" />
     <item
         android:id="@+id/advanced_search_menu"
         android:showAsAction="never"
-        android:title="@string/advanced_search_menu"
+        android:title="@string/menu_search_messages"
         app:showAsAction="never" />
     <item
         android:id="@+id/scheduled_messages"
         android:showAsAction="never"
-        android:title="@string/scheduled_messages"
+        android:title="@string/menu_scheduled_messages"
         app:showAsAction="never" />
     <item
         android:id="@+id/info_log"
         android:showAsAction="never"
-        android:title="@string/info_log_menu"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/auto_backup"
-        android:showAsAction="never"
-        android:title="@string/backup_title"
+        android:title="@string/menu_received_info"
         app:showAsAction="never" />
     <item
         android:id="@+id/auto_reply"
         android:showAsAction="never"
-        android:title="@string/auto_reply"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/show_recycle_bin"
-        android:showAsAction="never"
-        android:title="@string/show_the_recycle_bin"
+        android:title="@string/menu_auto_reply"
         app:showAsAction="never" />
     <item
         android:id="@+id/show_archived"
         android:showAsAction="never"
-        android:title="@string/show_archived_conversations"
+        android:title="@string/menu_archived_messages"
         app:showAsAction="never" />
     <item
         android:id="@+id/settings"

@@ -304,7 +304,7 @@ class SettingsActivity : SimpleActivity() {
     }
 
     private fun setupBackup() = binding.apply {
-        settingsBackup.text = if (config.backupEnabled && config.backupFolderUri.isNotEmpty()) {
+        settingsBackup.text = if (config.backupEnabled && config.isBackupDestinationSet) {
             getString(R.string.backup_enable)
         } else {
             getString(R.string.auto_reply_rule_off)
@@ -493,6 +493,10 @@ class SettingsActivity : SimpleActivity() {
 
     private fun updateRecycleBinButtons() = binding.apply {
         settingsEmptyRecycleBinHolder.beVisibleIf(config.useRecycleBin)
+        settingsOpenRecycleBinHolder.beVisibleIf(config.useRecycleBin)
+        settingsOpenRecycleBinHolder.setOnClickListener {
+            startActivity(Intent(this@SettingsActivity, RecycleBinConversationsActivity::class.java))
+        }
     }
 
     private fun setupEmptyRecycleBin() = binding.apply {
