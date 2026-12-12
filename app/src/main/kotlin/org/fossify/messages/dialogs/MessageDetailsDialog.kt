@@ -25,6 +25,16 @@ class MessageDetailsDialog(val activity: BaseSimpleActivity, val message: Messag
         }
         addProperty(message.getSentOrReceivedAtLabel(), message.getSentOrReceivedAt())
 
+        // connection details captured by Messages+ when the message was sent or received
+        val fmt = "${activity.config.dateFormat} ${activity.getTimeFormatWithSeconds()}"
+        val info = org.fossify.messages.helpers.ConnectionInfo.get(activity, message.id, message.isMMS)
+        if (info != null) {
+            org.fossify.messages.helpers.ConnectionInfo.describe(activity, info) { DateTime(it).toString(fmt) }
+                .forEach { (label, value) -> addProperty(label, value) }
+        } else if (!message.isMMS) {
+            addProperty(R.string.conn_title, activity.getString(R.string.conn_not_recorded))
+        }
+
         activity.getAlertDialogBuilder()
             .setPositiveButton(org.fossify.commons.R.string.ok) { _, _ -> }
             .apply {

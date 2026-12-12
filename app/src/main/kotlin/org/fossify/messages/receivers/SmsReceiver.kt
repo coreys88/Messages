@@ -60,7 +60,7 @@ class SmsReceiver : BroadcastReceiver() {
                 val threadId = appContext.getThreadId(address)
                 val subscriptionId = intent.getIntExtra("subscription", -1)
 
-                handleMessageSync(
+                val newId = handleMessageSync(
                     context = appContext,
                     address = address,
                     subject = subject,
@@ -70,6 +70,7 @@ class SmsReceiver : BroadcastReceiver() {
                     subscriptionId = subscriptionId,
                     status = status
                 )
+                if (newId > 0) org.fossify.messages.helpers.ConnectionInfo.recordReceived(appContext, newId, subscriptionId, parts, date)
             } finally {
                 pending.finish()
             }
@@ -87,7 +88,7 @@ class SmsReceiver : BroadcastReceiver() {
         type: Int = Telephony.Sms.MESSAGE_TYPE_INBOX,
         subscriptionId: Int,
         status: Int
-    ) {
+    ): Long {
         val photoUri = SimpleContactsHelper(context).getPhotoUriFromPhoneNumber(address)
         val bitmap = context.getNotificationBitmap(photoUri)
 
@@ -157,5 +158,6 @@ class SmsReceiver : BroadcastReceiver() {
 
         InfoLog.maybeRecord(context, senderName, address, body, date)
         AutoReplyHelper.maybeAutoReply(context, address, threadId, subscriptionId)
+        return newMessageId
     }
 }

@@ -57,6 +57,7 @@ class SmsStatusDeliveredReceiver : SendStatusReceiver() {
         }
 
         updateSmsStatusAndDateSent(context, messageUri, System.currentTimeMillis())
+        org.fossify.messages.helpers.ConnectionInfo.recordDelivered(context, messageUri, status)
     }
 
     private fun updateSmsStatusAndDateSent(context: Context, messageUri: Uri?, timeSentInMillis: Long = -1L) {

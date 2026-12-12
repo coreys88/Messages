@@ -33,6 +33,9 @@ class SmsStatusSentReceiver : SendStatusReceiver() {
             Sms.MESSAGE_TYPE_FAILED
         }
         messagingUtils.updateSmsMessageSendingStatus(messageUri, type)
+        org.fossify.messages.helpers.ConnectionInfo.recordSent(
+            context, messageUri, receiverResultCode, intent.getIntExtra(EXTRA_ERROR_CODE, NO_ERROR_CODE)
+        )
         messagingUtils.maybeShowErrorToast(
             resultCode = receiverResultCode,
             errorCode = intent.getIntExtra(EXTRA_ERROR_CODE, NO_ERROR_CODE),
