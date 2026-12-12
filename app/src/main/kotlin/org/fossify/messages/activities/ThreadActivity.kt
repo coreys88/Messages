@@ -378,6 +378,8 @@ class ThreadActivity : SimpleActivity() {
             findItem(R.id.manage_people).isVisible = !isSpecialNumber() && !isRecycleBin
             findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty() && !isRecycleBin
             findItem(R.id.search_in_conversation).isVisible = threadItems.isNotEmpty() && !isRecycleBin
+            findItem(R.id.search_in_conversation_menu).isVisible = threadItems.isNotEmpty() && !isRecycleBin
+            findItem(R.id.scheduled_in_conversation).isVisible = !isRecycleBin
             findItem(R.id.info_log_conversation).isVisible = !isRecycleBin
             findItem(R.id.auto_reply_conversation).isVisible =
                 participants.size == 1 && !isSpecialNumber() && !isRecycleBin && conversation != null
@@ -411,7 +413,16 @@ class ThreadActivity : SimpleActivity() {
             R.id.dial_number -> dialNumber()
             R.id.manage_people -> managePeople()
             R.id.mark_as_unread -> markAsUnread()
-            R.id.search_in_conversation -> launchSearchInConversation()
+            R.id.search_in_conversation, R.id.search_in_conversation_menu -> launchSearchInConversation()
+            R.id.scheduled_in_conversation -> Intent(this, ScheduledMessagesActivity::class.java).apply {
+                putExtra(THREAD_ID, threadId)
+                putExtra(THREAD_TITLE, binding.threadToolbar.title?.toString().orEmpty())
+                startActivity(this)
+            }
+            R.id.thread_settings -> {
+                hideKeyboard()
+                startActivity(Intent(applicationContext, SettingsActivity::class.java))
+            }
             R.id.info_log_conversation -> launchInfoLogForContact()
             R.id.auto_reply_conversation -> AutoReplyThreadDialog(
                 activity = this,

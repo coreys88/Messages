@@ -13,17 +13,27 @@
         android:id="@+id/search_in_conversation"
         android:icon="@drawable/ic_search_vector"
         android:showAsAction="ifRoom"
-        android:title="@string/search_in_conversation"
+        android:title="@string/menu_search_messages"
         app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/search_in_conversation_menu"
+        android:showAsAction="never"
+        android:title="@string/menu_search_messages"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/scheduled_in_conversation"
+        android:showAsAction="never"
+        android:title="@string/menu_scheduled_messages"
+        app:showAsAction="never" />
     <item
         android:id="@+id/info_log_conversation"
         android:showAsAction="never"
-        android:title="@string/info_log_this_contact"
+        android:title="@string/menu_received_info"
         app:showAsAction="never" />
     <item
         android:id="@+id/auto_reply_conversation"
         android:showAsAction="never"
-        android:title="@string/auto_reply_for_conversation"
+        android:title="@string/menu_auto_reply"
         app:showAsAction="never" />
     <item
         android:id="@+id/archive"
@@ -80,5 +90,11 @@
         android:id="@+id/restore"
         android:showAsAction="never"
         android:title="@string/restore_all_messages"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/thread_settings"
+        android:icon="@drawable/ic_settings_cog_vector"
+        android:showAsAction="never"
+        android:title="@string/settings"
         app:showAsAction="never" />
 </menu>

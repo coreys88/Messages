@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.text.format.DateUtils
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import org.fossify.commons.extensions.beGone
 import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beVisibleIf
@@ -28,15 +29,23 @@ import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.messaging.cancelScheduleSendPendingIntent
 import org.fossify.messages.models.Message
 
-/** Lists every scheduled message across all conversations. */
+/** Lists scheduled messages across all conversations, or only one chat's when started with THREAD_ID. */
 class ScheduledMessagesActivity : SimpleActivity() {
     private val binding by viewBinding(ActivityScheduledMessagesBinding::inflate)
 
     private data class Row(val message: Message, val title: String)
 
+    /** Set when opened from a chat's menu: show only that chat's scheduled messages. */
+    private val filterThreadId by lazy { intent.getLongExtra(THREAD_ID, 0L) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
+        if (filterThreadId != 0L) {
+            binding.scheduledNewBroadcast.beGone()
+            intent.getStringExtra(THREAD_TITLE)?.takeIf { it.isNotEmpty() }?.let { binding.scheduledToolbar.subtitle = it }
+            binding.scheduledPlaceholder.setText(R.string.scheduled_none_in_chat)
+        }
         setupEdgeToEdge(padBottomSystem = listOf(binding.scheduledList))
         setupMaterialScrollListener(binding.scheduledList, binding.scheduledAppbar)
         binding.scheduledNewBroadcast.setOnClickListener {
@@ -63,6 +72,7 @@ class ScheduledMessagesActivity : SimpleActivity() {
             val titles = (conversationsDB.getNonArchived() + conversationsDB.getAllArchived())
                 .associate { it.threadId to it.title }
             val rows = messagesDB.getAllScheduledMessages()
+                .filter { filterThreadId == 0L || it.threadId == filterThreadId }
                 .sortedBy { it.date }
                 .map { msg ->
                     val title = titles[msg.threadId]
@@ -117,6 +127,10 @@ class ScheduledMessagesActivity : SimpleActivity() {
                 scheduledItemCancel.applyColorFilter(textColor)
                 scheduledItemCancel.setOnClickListener { cancel(row.message) }
                 root.setOnClickListener {
+                    if (filterThreadId != 0L) {
+                        finish() // already came from this chat
+                        return@setOnClickListener
+                    }
                     Intent(this@ScheduledMessagesActivity, ThreadActivity::class.java).apply {
                         putExtra(THREAD_ID, row.message.threadId)
                         putExtra(THREAD_TITLE, row.title)

@@ -178,4 +178,5 @@
     <string name="menu_auto_reply">Auto Reply</string>
     <string name="menu_archived_messages">Archived Messages</string>
     <string name="open_recycle_bin">Open the recycle bin</string>
+    <string name="scheduled_none_in_chat">No scheduled messages in this chat. Long-press the send button to schedule one.</string>
 </resources>
