@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/activity_margin"
             android:layout_weight="1"
-            android:max="1000" />
+            android:max="10000" />
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/send_delay_label"

@@ -1653,7 +1653,7 @@ class ThreadActivity : SimpleActivity() {
 
     private fun startDelayedSend(delaySeconds: Int) {
         if (delayedSendTick != null) return
-        val startedAt = System.currentTimeMillis()
+        val startedAt = android.os.SystemClock.uptimeMillis()
         val totalMs = delaySeconds * 1000L
         binding.messageHolder.apply {
             setComposerLocked(true)
@@ -1664,22 +1664,32 @@ class ThreadActivity : SimpleActivity() {
             sendDelayUndo.setOnClickListener { cancelDelayedSend() }
         }
 
-        val tick = object : Runnable {
+        // The timer decides when to send; the bar is redrawn on every screen frame so it moves smoothly.
+        val send = Runnable { finishDelayedSend() }
+        delayedSendTick = send
+        delayHandler.postDelayed(send, totalMs)
+
+        val bar = binding.messageHolder.sendDelayProgress
+        val label = binding.messageHolder.sendDelayLabel
+        bar.max = DELAY_PROGRESS_STEPS
+        var shownSeconds = -1
+        val frame = object : Runnable {
             override fun run() {
-                val elapsed = System.currentTimeMillis() - startedAt
-                if (elapsed >= totalMs) {
-                    finishDelayedSend()
-                    return
-                }
+                if (delayedSendTick !== send) return // sent or cancelled
+                val elapsed = (android.os.SystemClock.uptimeMillis() - startedAt).coerceIn(0, totalMs)
+                bar.progress = (elapsed * DELAY_PROGRESS_STEPS / totalMs).toInt()
                 val remaining = ((totalMs - elapsed + 999) / 1000).toInt()
-                binding.messageHolder.sendDelayLabel.text = getString(R.string.sending_in, remaining)
-                binding.messageHolder.sendDelayProgress.progress = ((elapsed * 1000) / totalMs).toInt()
-                delayHandler.postDelayed(this, 50)
+                if (remaining != shownSeconds) {
+                    shownSeconds = remaining
+                    label.text = getString(R.string.sending_in, remaining)
+                }
+                if (elapsed < totalMs) bar.postOnAnimation(this)
             }
         }
-        delayedSendTick = tick
-        tick.run()
+        frame.run()
     }
+
+    private val DELAY_PROGRESS_STEPS = 10_000
 
     private fun finishDelayedSend() {
         delayedSendTick?.let { delayHandler.removeCallbacks(it) }
