@@ -183,6 +183,9 @@
     <string name="faq_4_text">You need to enable \"Send group messages as MMS\" in the app settings. This will ensure that group messages are sent as proper MMS, allowing all participants to see each other\'s replies.</string>
     <string name="play">Play</string>
     <string name="pause">Pause</string>
+    <string name="image_viewer_back">Back</string>
+    <string name="image_viewer_open_with">Open with another app</string>
+    <string name="image_viewer_failed">Couldn\'t show this picture</string>
     <!--
         Haven't found some strings? There's more at
         https://github.com/FossifyOrg/Commons/tree/master/commons/src/main/res

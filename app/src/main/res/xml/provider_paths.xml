@@ -2,5 +2,6 @@
 <paths>
     <cache-path name="compressed_files" path="compressed/"/>
     <cache-path name="attachment_files" path="attachments/"/>
+    <cache-path name="shared_images" path="shared_images/"/>
     <files-path name="backups" path="backups/"/>
 </paths>

@@ -58,6 +58,7 @@ import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.R
 import org.fossify.messages.helpers.MessageInfoExtractor
 import org.fossify.messages.helpers.copyCodeToClipboard
+import org.fossify.messages.activities.ImageViewerActivity
 import org.fossify.messages.activities.NewConversationActivity
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
@@ -614,6 +615,14 @@ class ThreadAdapter(
         imageView.attachmentImage.setOnClickListener {
             if (actModeCallback.isSelectable) {
                 holder.viewClicked(message)
+            } else if (mimetype.isImageMimeType()) {
+                // Pictures open in our own viewer: the phone's gallery app may not handle them.
+                Intent(activity, ImageViewerActivity::class.java).apply {
+                    data = uri
+                    putExtra(ImageViewerActivity.EXTRA_MIMETYPE, mimetype)
+                    putExtra(ImageViewerActivity.EXTRA_FILENAME, attachment.filename)
+                    activity.startActivity(this)
+                }
             } else {
                 activity.launchViewIntent(uri, mimetype, attachment.filename)
             }
