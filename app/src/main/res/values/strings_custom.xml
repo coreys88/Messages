@@ -119,7 +119,7 @@
 
     <!-- Automatic backups -->
     <string name="backup_title">Automatic backup</string>
-    <string name="backup_intro">Exports your message history on a schedule. For Proton Drive, choose \"One file in Proton Drive\" or \"Save here, then tap to upload\".</string>
+    <string name="backup_intro">Exports your message history on a schedule. For Proton Drive, choose \"Save here, then tap a notification to upload\": Proton Drive doesn\'t let other apps replace its files.</string>
     <string name="backup_enable">Back up automatically</string>
     <string name="backup_folder">Save backups to</string>
     <string name="backup_folder_none">Not set, tap to choose</string>
@@ -150,7 +150,7 @@
     <string name="backup_error_empty">There are no messages to back up</string>
     <string name="backup_pick_folder_first">Choose where to save backups first</string>
     <string name="backup_dest_title">Where should backups go?</string>
-    <string name="backup_dest_file">One file in Proton Drive or another app, updated each time</string>
+    <string name="backup_dest_file">One file on the phone or in another app, overwritten each time (not Proton Drive)</string>
     <string name="backup_dest_upload">Save here, then tap a notification to upload to Proton Drive</string>
     <string name="backup_dest_folder">A folder (dated backups)</string>
     <string name="backup_dest_file_value">File: %s (overwritten with each backup)</string>
