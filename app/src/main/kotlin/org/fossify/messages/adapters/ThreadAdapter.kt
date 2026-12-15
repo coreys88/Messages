@@ -6,11 +6,20 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.util.TypedValue
+import android.os.SystemClock
+import android.text.Selection
+import android.text.Spannable
+import android.text.method.LinkMovementMethod
+import android.view.ActionMode
+import android.view.GestureDetector
 import android.view.Menu
+import android.view.MenuItem
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
+import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.graphics.drawable.toDrawable
@@ -383,14 +392,18 @@ class ThreadAdapter(
                 text = message.body
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
                 beVisibleIf(message.body.isNotEmpty())
-                setOnLongClickListener {
+                endInlineTextSelection(this)
+                val longClickListener = View.OnLongClickListener {
                     holder.viewLongClicked()
                     true
                 }
+                setOnLongClickListener(longClickListener)
 
                 setOnClickListener {
                     holder.viewClicked(message)
                 }
+
+                setupInlineTextSelection(this, message, longClickListener)
             }
 
             if (message.isReceivedMessage()) {
@@ -419,6 +432,64 @@ class ThreadAdapter(
                 threadMessagePlayOutline.beGone()
             }
         }
+    }
+
+    // Double-tapping a bubble lets the user highlight part of its text in place. Long-press keeps
+    // selecting the whole bubble, so the text is only made selectable until the selection ends.
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setupInlineTextSelection(textView: TextView, message: Message, longClickListener: View.OnLongClickListener) {
+        val detector = GestureDetector(activity, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                if (actModeCallback.isSelectable || message.isScheduled || message.body.isBlank()) {
+                    return false
+                }
+                startInlineTextSelection(textView, e.x, e.y, longClickListener)
+                return true
+            }
+        })
+        textView.setOnTouchListener { _, event ->
+            detector.onTouchEvent(event)
+            false
+        }
+    }
+
+    private fun startInlineTextSelection(textView: TextView, x: Float, y: Float, longClickListener: View.OnLongClickListener) {
+        textView.customSelectionActionModeCallback = object : ActionMode.Callback {
+            override fun onCreateActionMode(mode: ActionMode, menu: Menu) = true
+            override fun onPrepareActionMode(mode: ActionMode, menu: Menu) = false
+            override fun onActionItemClicked(mode: ActionMode, item: MenuItem) = false
+            override fun onDestroyActionMode(mode: ActionMode) {
+                textView.post {
+                    if (!textView.hasSelection()) {
+                        endInlineTextSelection(textView)
+                        textView.setOnLongClickListener(longClickListener)
+                    }
+                }
+            }
+        }
+        textView.setTextIsSelectable(true)
+        textView.setOnLongClickListener(null)
+        val offset = textView.getOffsetForPosition(x, y)
+        (textView.text as? Spannable)?.let { Selection.setSelection(it, offset) }
+        // Let the TextView record where the finger was, then ask it to select the word there.
+        val now = SystemClock.uptimeMillis()
+        MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, y, 0).also { textView.onTouchEvent(it); it.recycle() }
+        MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, x, y, 0).also { textView.onTouchEvent(it); it.recycle() }
+        textView.performLongClick(x, y)
+        textView.post {
+            if (!textView.hasSelection()) {
+                endInlineTextSelection(textView)
+                textView.setOnLongClickListener(longClickListener)
+            }
+        }
+    }
+
+    private fun endInlineTextSelection(textView: TextView) {
+        if (!textView.isTextSelectable) return
+        textView.clearFocus()
+        textView.setTextIsSelectable(false)
+        textView.customSelectionActionModeCallback = null
+        textView.movementMethod = LinkMovementMethod.getInstance()
     }
 
     private fun setupReceivedMessageView(messageBinding: ItemMessageBinding, message: Message) {
@@ -659,6 +730,7 @@ class ThreadAdapter(
         if (!activity.isDestroyed && !activity.isFinishing) {
             val binding = (holder as ThreadViewHolder).binding
             if (binding is ItemMessageBinding) {
+                endInlineTextSelection(binding.threadMessageBody)
                 Glide.with(activity).clear(binding.threadMessageSenderPhoto)
             }
         }
