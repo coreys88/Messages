@@ -1659,8 +1659,15 @@ class ThreadActivity : SimpleActivity() {
             setComposerLocked(true)
             sendDelayHolder.beVisible()
             sendDelayHolder.background.applyColorFilter(getProperPrimaryColor().darkenColor())
-            sendDelayLabel.setTextColor(getProperTextColor())
-            sendDelayUndo.setTextColor(getProperTextColor())
+            sendDelayLabel.setTextColor(SEND_DELAY_BAR_COLOR)
+            val recipient = binding.threadToolbar.title?.toString().orEmpty()
+            sendDelayRecipient.beVisibleIf(recipient.isNotEmpty())
+            sendDelayRecipient.text = getString(R.string.sending_to, recipient)
+            sendDelayRecipient.setTextColor(SEND_DELAY_BAR_COLOR)
+            val yellow = android.content.res.ColorStateList.valueOf(SEND_DELAY_BAR_COLOR)
+            sendDelayProgress.progressTintList = yellow
+            sendDelayProgress.progressBackgroundTintList = yellow
+            sendDelayUndo.setTextColor(SEND_DELAY_BAR_COLOR)
             sendDelayUndo.setOnClickListener { cancelDelayedSend() }
         }
 
@@ -1690,6 +1697,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private val DELAY_PROGRESS_STEPS = 10_000
+    private val SEND_DELAY_BAR_COLOR = 0xFFFFEB3B.toInt() // yellow: bar and text of the send-delay bar
 
     private fun finishDelayedSend() {
         delayedSendTick?.let { delayHandler.removeCallbacks(it) }

@@ -25,14 +25,30 @@
         app:layout_constraintTop_toTopOf="parent"
         tools:visibility="visible">
 
-        <ProgressBar
-            android:id="@+id/send_delay_progress"
-            style="?android:attr/progressBarStyleHorizontal"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/activity_margin"
             android:layout_weight="1"
-            android:max="10000" />
+            android:orientation="vertical"
+            android:paddingVertical="@dimen/small_margin">
+
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/send_delay_recipient"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textSize="@dimen/middle_text_size"
+                tools:text="Sending to Alex" />
+
+            <ProgressBar
+                android:id="@+id/send_delay_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="10000" />
+        </LinearLayout>
 
         <org.fossify.commons.views.MyTextView
             android:id="@+id/send_delay_label"
