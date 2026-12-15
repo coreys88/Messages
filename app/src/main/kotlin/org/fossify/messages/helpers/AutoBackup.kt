@@ -118,16 +118,6 @@ object AutoBackup {
         val fileName = "$BACKUP_FILE_PREFIX$stamp.json"
 
         return when (config.backupDestination) {
-            BACKUP_DEST_FILE -> try {
-                // one file chosen once (e.g. in Proton Drive), overwritten with the latest backup each time
-                val out = context.contentResolver.openOutputStream(Uri.parse(config.backupFileUri), "wt")
-                    ?: return context.getString(R.string.backup_error_file_access)
-                out.buffered().use { json.encodeToStream(messages, it) }
-                null
-            } catch (e: Throwable) {
-                context.getString(R.string.backup_error_file_access) + " (" + (e.localizedMessage ?: e.toString()) + ")"
-            }
-
             BACKUP_DEST_UPLOAD -> try {
                 // keep it inside the app and offer a one-tap upload to Proton Drive
                 val file = java.io.File(localBackupDir(context), fileName)
