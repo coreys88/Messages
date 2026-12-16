@@ -159,6 +159,9 @@ class ConversationsAdapter(
         }
     }
 
+    /** True while chats are selected with a long-press (swiping is turned off then). */
+    val isSelecting get() = actModeCallback.isSelectable
+
     private fun archiveConversations() {
         if (selectedKeys.isEmpty()) {
             return

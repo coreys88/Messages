@@ -117,6 +117,8 @@
     <string name="unread_reminder_times">%d times</string>
     <string name="unread_reminder_until_read">Until I read it</string>
 
+    <string name="conversation_archived">Chat archived</string>
+
     <!-- Automatic backups -->
     <string name="backup_title">Automatic backup</string>
     <string name="backup_intro">Exports your message history on a schedule. For Proton Drive, choose \"Save here, then tap a notification to upload\".</string>

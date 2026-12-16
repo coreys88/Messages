@@ -1,5 +1,15 @@
 package org.fossify.messages.activities
 
+import android.graphics.Canvas
+import android.net.Uri
+import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
+import org.fossify.commons.extensions.getContrastColor
+import org.fossify.commons.extensions.showErrorToast
+import org.fossify.messages.extensions.updateConversationArchivedStatus
+import org.fossify.commons.extensions.notificationManager
+import org.fossify.messages.helpers.refreshConversations
 import android.annotation.SuppressLint
 import android.app.role.RoleManager
 import android.content.Intent
@@ -97,6 +107,8 @@ class MainActivity : SimpleActivity() {
         refreshMenuItems()
 
         setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.conversationsList))
+        setupSwipeToArchive()
+        restoreArchiveIfSupported()
 
         checkAndDeleteOldRecycleBinMessages()
         clearAllMessagesIfNeeded {
@@ -467,6 +479,97 @@ class MainActivity : SimpleActivity() {
                 binding.searchHolder.beGone()
                 searchTextChanged("", true)
             }.start()
+    }
+
+    /** Swiping a chat to the left archives it, with Undo. */
+    private fun setupSwipeToArchive() {
+        val archiveIcon = AppCompatResources.getDrawable(this, R.drawable.ic_archive_vector)?.mutate()
+        val background = android.graphics.Paint()
+        val callback = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
+            override fun getSwipeDirs(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder): Int {
+                val allowed = config.isArchiveAvailable && !getOrCreateConversationsAdapter().isSelecting
+                return if (allowed) super.getSwipeDirs(recyclerView, viewHolder) else 0
+            }
+
+            override fun onMove(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder) = false
+
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+                val adapter = getOrCreateConversationsAdapter()
+                val conversation = adapter.currentList.getOrNull(viewHolder.bindingAdapterPosition)
+                if (conversation == null) {
+                    adapter.notifyDataSetChanged()
+                    return
+                }
+                archiveWithUndo(conversation)
+            }
+
+            override fun onChildDraw(
+                c: Canvas, recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder,
+                dX: Float, dY: Float, actionState: Int, isCurrentlyActive: Boolean,
+            ) {
+                if (dX < 0) {
+                    val item = viewHolder.itemView
+                    background.color = getProperPrimaryColor()
+                    c.drawRect(item.right + dX, item.top.toFloat(), item.right.toFloat(), item.bottom.toFloat(), background)
+                    archiveIcon?.let { icon ->
+                        val size = (item.height * 0.4f).toInt().coerceAtMost(icon.intrinsicWidth * 2)
+                        val margin = (item.height - size) / 2
+                        val right = item.right - margin
+                        icon.setBounds(right - size, item.top + margin, right, item.top + margin + size)
+                        icon.setTint(getProperPrimaryColor().getContrastColor())
+                        if (-dX > margin + size) icon.draw(c)
+                    }
+                }
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
+            }
+        }
+        ItemTouchHelper(callback).attachToRecyclerView(binding.conversationsList)
+    }
+
+    private fun archiveWithUndo(conversation: Conversation) {
+        val adapter = getOrCreateConversationsAdapter()
+        adapter.submitList(adapter.currentList.filter { it.threadId != conversation.threadId })
+        ensureBackgroundThread {
+            try {
+                updateConversationArchivedStatus(conversation.threadId, true)
+                notificationManager.cancel(conversation.threadId.hashCode())
+            } catch (e: Exception) {
+                runOnUiThread { showErrorToast(e) }
+            }
+            runOnUiThread {
+                refreshMenuItems()
+                Snackbar.make(binding.mainCoordinator, R.string.conversation_archived, Snackbar.LENGTH_LONG)
+                    .setAction(org.fossify.commons.R.string.undo) {
+                        ensureBackgroundThread {
+                            updateConversationArchivedStatus(conversation.threadId, false)
+                            refreshConversations()
+                        }
+                    }
+                    .show()
+            }
+        }
+    }
+
+    /**
+     * The app switches archiving off if the phone's message store ever reports it unsupported. Turn
+     * it back on when the store does support it, so Archive options don't stay hidden.
+     */
+    private fun restoreArchiveIfSupported() {
+        if (config.isArchiveAvailable) return
+        ensureBackgroundThread {
+            val supported = try {
+                contentResolver.query(
+                    Uri.parse("content://mms-sms/conversations?simple=true"),
+                    arrayOf(Telephony.Threads.ARCHIVED), null, null, null
+                )?.use { true } ?: false
+            } catch (_: Exception) {
+                false
+            }
+            if (supported) {
+                config.isArchiveAvailable = true
+                runOnUiThread { refreshMenuItems() }
+            }
+        }
     }
 
     @SuppressLint("NotifyDataSetChanged")
