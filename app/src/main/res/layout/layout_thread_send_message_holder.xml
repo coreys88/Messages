@@ -12,13 +12,14 @@
         app:layout_constraintVertical_chainStyle="packed"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/normal_margin"
+        android:layout_marginStart="12dp"
         android:layout_marginTop="@dimen/medium_margin"
-        android:layout_marginEnd="@dimen/medium_margin"
+        android:layout_marginEnd="12dp"
         android:background="@drawable/section_holder_stroke"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/activity_margin"
+        android:paddingVertical="6dp"
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -39,7 +40,9 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
+                android:layout_marginBottom="6dp"
                 android:textSize="@dimen/middle_text_size"
+                android:textStyle="bold"
                 tools:text="Sending to Alex" />
 
             <ProgressBar
@@ -66,7 +69,7 @@
             android:gravity="center"
             android:paddingHorizontal="@dimen/activity_margin"
             android:text="@string/undo_send"
-            android:textAllCaps="true"
+            android:textAllCaps="false"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -156,7 +159,7 @@
         android:id="@+id/thread_add_attachment"
         android:layout_width="@dimen/normal_icon_size"
         android:layout_height="@dimen/normal_icon_size"
-        android:layout_marginStart="@dimen/small_margin"
+        android:layout_marginStart="10dp"
         android:alpha="0.9"
         android:background="?selectableItemBackgroundBorderless"
         android:contentDescription="@string/attachment"

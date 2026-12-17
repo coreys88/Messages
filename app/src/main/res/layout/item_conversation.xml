@@ -5,14 +5,15 @@
     android:id="@+id/conversation_frame"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/tiny_margin"
+    android:layout_marginHorizontal="10dp"
+    android:layout_marginBottom="2dp"
     android:clickable="true"
     android:focusable="true"
     android:minHeight="@dimen/two_line_list_item_min_height"
-    android:paddingStart="@dimen/activity_margin"
-    android:paddingTop="@dimen/medium_margin"
-    android:paddingEnd="@dimen/activity_margin"
-    android:paddingBottom="@dimen/medium_margin">
+    android:paddingStart="10dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="12dp">
 
     <ImageView
         android:id="@+id/conversation_image"
@@ -51,7 +52,7 @@
         android:textColor="@color/color_primary"
         android:textDirection="locale"
         android:textSize="@dimen/list_secondary_text_size"
-        android:textStyle="italic"
+        android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="@id/conversation_body_short"
         app:layout_constraintEnd_toStartOf="@id/conversation_body_short"
         app:layout_constraintStart_toStartOf="@id/conversation_address"
@@ -101,10 +102,13 @@
 
     <org.fossify.commons.views.MyTextView
         android:id="@+id/unread_count_badge"
-        android:layout_width="@dimen/small_icon_size"
-        android:layout_height="@dimen/small_icon_size"
-        android:background="@drawable/circle_background"
+        android:layout_width="wrap_content"
+        android:layout_height="22dp"
+        android:minWidth="22dp"
+        android:paddingHorizontal="7dp"
+        android:background="@drawable/bg_badge_pill"
         android:gravity="center"
+        android:textStyle="bold"
         android:textSize="@dimen/list_tertiary_text_size"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@id/conversation_body_short"

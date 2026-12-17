@@ -14,7 +14,8 @@ import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.databinding.ActivityInfoLogBinding
-import org.fossify.messages.databinding.ItemAutoReplyRuleBinding
+import org.fossify.messages.databinding.ItemInfoLogFileBinding
+import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.messages.extensions.config
 import org.fossify.messages.helpers.EXTRA_INFO_LOG_FILE
 import org.fossify.messages.helpers.InfoLog
@@ -23,6 +24,10 @@ import java.io.File
 /** Settings for the saved-info documents plus the list of contacts that have one. */
 class InfoLogActivity : SimpleActivity() {
     private val binding by viewBinding(ActivityInfoLogBinding::inflate)
+
+    private var files: List<File> = emptyList()
+    private var selecting = false
+    private val selected = mutableSetOf<String>()
 
     private val pickFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
@@ -44,11 +49,32 @@ class InfoLogActivity : SimpleActivity() {
         setContentView(binding.root)
         setupEdgeToEdge(padBottomSystem = listOf(binding.infoLogScrollview))
         setupMaterialScrollListener(binding.infoLogScrollview, binding.infoLogAppbar)
+        binding.infoLogToolbar.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.info_log_select -> startSelecting(null)
+                R.id.info_log_select_all -> toggleSelectAll()
+                R.id.info_log_delete_selected -> confirmDeleteSelected()
+                else -> return@setOnMenuItemClickListener false
+            }
+            true
+        }
+    }
+
+    override fun onBackPressedCompat(): Boolean {
+        return if (selecting) {
+            stopSelecting()
+            true
+        } else {
+            false
+        }
     }
 
     override fun onResume() {
         super.onResume()
         setupTopAppBar(binding.infoLogAppbar, NavigationIcon.Arrow)
+        binding.infoLogToolbar.setNavigationOnClickListener {
+            if (selecting) stopSelecting() else finish()
+        }
         setupSwitches()
         updateFolder()
         loadFiles()
@@ -124,22 +150,95 @@ class InfoLogActivity : SimpleActivity() {
         }
     }
 
-    private fun showFiles(files: List<File>) {
+    private fun showFiles(newFiles: List<File>) {
+        files = newFiles
+        selected.retainAll(files.map { it.absolutePath }.toSet())
+        if (files.isEmpty()) selecting = false
         binding.infoLogFiles.removeAllViews()
         binding.infoLogNoFiles.beVisibleIf(files.isEmpty())
         files.forEach { file ->
-            val row = ItemAutoReplyRuleBinding.inflate(layoutInflater, binding.infoLogFiles, false)
-            row.ruleTitle.text = file.nameWithoutExtension
+            val row = ItemInfoLogFileBinding.inflate(layoutInflater, binding.infoLogFiles, false)
+            row.fileTitle.text = file.nameWithoutExtension
             val updated = DateUtils.getRelativeTimeSpanString(file.lastModified())
-            row.ruleSummary.text = getString(R.string.info_log_entries, updated)
+            row.fileSummary.text = getString(R.string.info_log_entries, updated)
+            row.fileCheckbox.beVisibleIf(selecting)
+            row.fileCheckbox.isChecked = file.absolutePath in selected
             row.root.setOnClickListener {
-                Intent(this, InfoLogViewerActivity::class.java).apply {
-                    putExtra(EXTRA_INFO_LOG_FILE, file.absolutePath)
-                    startActivity(this)
+                if (selecting) {
+                    toggle(file)
+                } else {
+                    Intent(this, InfoLogViewerActivity::class.java).apply {
+                        putExtra(EXTRA_INFO_LOG_FILE, file.absolutePath)
+                        startActivity(this)
+                    }
                 }
+            }
+            row.root.setOnLongClickListener {
+                if (selecting) toggle(file) else startSelecting(file)
+                true
             }
             binding.infoLogFiles.addView(row.root)
         }
         updateTextColors(binding.infoLogFiles)
+        updateToolbar()
+    }
+
+    private fun startSelecting(first: File?) {
+        selecting = true
+        selected.clear()
+        first?.let { selected.add(it.absolutePath) }
+        showFiles(files)
+        // bring the list into view, since it sits below the settings
+        binding.infoLogScrollview.post {
+            binding.infoLogScrollview.smoothScrollTo(0, binding.infoLogFilesLabel.top)
+        }
+    }
+
+    private fun stopSelecting() {
+        selecting = false
+        selected.clear()
+        showFiles(files)
+    }
+
+    private fun toggle(file: File) {
+        if (!selected.remove(file.absolutePath)) selected.add(file.absolutePath)
+        refreshChecks()
+    }
+
+    private fun toggleSelectAll() {
+        if (selected.size == files.size) selected.clear() else selected.addAll(files.map { it.absolutePath })
+        refreshChecks()
+    }
+
+    private fun refreshChecks() {
+        for (i in 0 until binding.infoLogFiles.childCount) {
+            val row = ItemInfoLogFileBinding.bind(binding.infoLogFiles.getChildAt(i))
+            row.fileCheckbox.isChecked = files.getOrNull(i)?.absolutePath in selected
+        }
+        updateToolbar()
+    }
+
+    private fun updateToolbar() {
+        val toolbar = binding.infoLogToolbar
+        toolbar.title = if (selecting) getString(R.string.info_log_selected, selected.size) else getString(R.string.info_log_title)
+        toolbar.menu.findItem(R.id.info_log_select)?.isVisible = !selecting && files.isNotEmpty()
+        toolbar.menu.findItem(R.id.info_log_select_all)?.isVisible = selecting
+        toolbar.menu.findItem(R.id.info_log_delete_selected)?.isVisible = selecting && selected.isNotEmpty()
+    }
+
+    private fun confirmDeleteSelected() {
+        val toDelete = files.filter { it.absolutePath in selected }
+        if (toDelete.isEmpty()) return
+        val message = resources.getQuantityString(R.plurals.info_log_delete_selected_confirm, toDelete.size, toDelete.size)
+        ConfirmationDialog(this, message) {
+            ensureBackgroundThread {
+                toDelete.forEach { InfoLog.delete(this, it) }
+                runOnUiThread {
+                    selecting = false
+                    selected.clear()
+                    loadFiles()
+                }
+            }
+        }
     }
 }

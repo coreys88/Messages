@@ -10,6 +10,7 @@ import org.fossify.commons.extensions.hasPermission
 import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.rescheduleAllScheduledMessages
+import org.fossify.messages.helpers.Graphite
 import org.fossify.messages.helpers.MessagingCache
 import org.fossify.messages.helpers.UpstreamUpdateChecker
 
@@ -18,6 +19,7 @@ class App : FossifyApp() {
 
     override fun onCreate() {
         super.onCreate()
+        Graphite.applyOnce(this)
         if (hasPermission(PERMISSION_READ_CONTACTS)) {
             listOf(
                 ContactsContract.Contacts.CONTENT_URI,

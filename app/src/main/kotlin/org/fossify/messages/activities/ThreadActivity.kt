@@ -156,6 +156,7 @@ import org.fossify.messages.extensions.toSortedMessages
 import org.fossify.messages.extensions.updateConversationArchivedStatus
 import org.fossify.messages.extensions.updateLastConversationMessage
 import org.fossify.messages.extensions.updateScheduledMessagesThreadId
+import org.fossify.messages.helpers.Graphite
 import org.fossify.messages.helpers.AudioPlayerManager
 import org.fossify.messages.helpers.CAPTURE_AUDIO_INTENT
 import org.fossify.messages.helpers.CAPTURE_PHOTO_INTENT
@@ -892,10 +893,19 @@ class ThreadActivity : SimpleActivity() {
             threadSendMessage.compoundDrawables.forEach {
                 it?.applyColorFilter(textColor)
             }
-            threadTypeMessage.background?.mutate()?.applyColorFilter(textColor.adjustAlpha(0.08f))
+            threadTypeMessage.background?.mutate()?.applyColorFilter(Graphite.raised(this@ThreadActivity))
 
             confirmManageContacts.applyColorFilter(textColor)
             threadAddAttachment.applyColorFilter(textColor)
+            // round raised button behind the + so it matches the composer pill
+            threadAddAttachment.background = android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(textColor.adjustAlpha(0.2f)),
+                android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(Graphite.raised(this@ThreadActivity))
+                },
+                null
+            )
 
             val properPrimaryColor = getProperPrimaryColor()
             threadMessagesFastscroller.updateColors(properPrimaryColor)
@@ -1658,7 +1668,11 @@ class ThreadActivity : SimpleActivity() {
         binding.messageHolder.apply {
             setComposerLocked(true)
             sendDelayHolder.beVisible()
-            sendDelayHolder.background.applyColorFilter(getProperPrimaryColor().darkenColor())
+            sendDelayHolder.background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Graphite.surface(this@ThreadActivity))
+                cornerRadius = Graphite.dp(this@ThreadActivity, 18f)
+                setStroke(Graphite.dp(this@ThreadActivity, 1f).toInt(), SEND_DELAY_BAR_COLOR.adjustAlpha(0.3f))
+            }
             sendDelayLabel.setTextColor(SEND_DELAY_BAR_COLOR)
             val recipient = binding.threadToolbar.title?.toString().orEmpty()
             sendDelayRecipient.beVisibleIf(recipient.isNotEmpty())
@@ -1666,7 +1680,7 @@ class ThreadActivity : SimpleActivity() {
             sendDelayRecipient.setTextColor(SEND_DELAY_BAR_COLOR)
             val yellow = android.content.res.ColorStateList.valueOf(SEND_DELAY_BAR_COLOR)
             sendDelayProgress.progressTintList = yellow
-            sendDelayProgress.progressBackgroundTintList = yellow
+            sendDelayProgress.progressBackgroundTintList = android.content.res.ColorStateList.valueOf(SEND_DELAY_BAR_COLOR.adjustAlpha(0.2f))
             sendDelayUndo.setTextColor(SEND_DELAY_BAR_COLOR)
             sendDelayUndo.setOnClickListener { cancelDelayedSend() }
         }
@@ -1697,7 +1711,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private val DELAY_PROGRESS_STEPS = 10_000
-    private val SEND_DELAY_BAR_COLOR = 0xFFFFEB3B.toInt() // yellow: bar and text of the send-delay bar
+    private val SEND_DELAY_BAR_COLOR = Graphite.ACCENT // yellow: bar and text of the send-delay bar
 
     private fun finishDelayedSend() {
         delayedSendTick?.let { delayHandler.removeCallbacks(it) }

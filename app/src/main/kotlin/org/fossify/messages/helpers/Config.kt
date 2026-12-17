@@ -239,6 +239,14 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getBoolean(INFO_LOG_EMAILS, true)
         set(value) = prefs.edit().putBoolean(INFO_LOG_EMAILS, value).apply()
 
+    var graphiteThemeApplied: Boolean
+        get() = prefs.getBoolean(GRAPHITE_THEME_APPLIED, false)
+        set(value) = prefs.edit().putBoolean(GRAPHITE_THEME_APPLIED, value).apply()
+
+    var sortChatsAlphabetically: Boolean
+        get() = prefs.getBoolean(SORT_CHATS_ALPHABETICALLY, false)
+        set(value) = prefs.edit().putBoolean(SORT_CHATS_ALPHABETICALLY, value).apply()
+
     var infoLogSkipCodes: Boolean
         get() = prefs.getBoolean(INFO_LOG_SKIP_CODES, true)
         set(value) = prefs.edit().putBoolean(INFO_LOG_SKIP_CODES, value).apply()

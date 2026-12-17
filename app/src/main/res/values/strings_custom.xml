@@ -107,6 +107,17 @@
     <string name="info_log_number">Number</string>
     <string name="info_log_message">Message</string>
     <string name="info_log_delete_confirm">Delete the saved info document for %s? Copies in your chosen folder are kept.</string>
+    <string name="info_log_select">Select</string>
+    <string name="info_log_selected">%d selected</string>
+    <plurals name="info_log_delete_selected_confirm">
+        <item quantity="one">Delete the saved info document for %d contact? Copies in your chosen folder are kept.</item>
+        <item quantity="other">Delete the saved info documents for %d contacts? Copies in your chosen folder are kept.</item>
+    </plurals>
+    <string name="info_log_select_hint">To delete single items, tap ⋮ → Select.</string>
+    <plurals name="info_log_delete_items_confirm">
+        <item quantity="one">Delete %d saved item? Copies in your chosen folder are kept.</item>
+        <item quantity="other">Delete %d saved items? Copies in your chosen folder are kept.</item>
+    </plurals>
     <string name="info_log_entries">Updated %s</string>
 
     <!-- Unread reminders -->
@@ -119,6 +130,9 @@
     <string name="unread_reminder_times">%d times</string>
     <string name="unread_reminder_until_read">Until I read it</string>
 
+    <string name="section_pinned">Pinned</string>
+    <string name="section_all_chats">All chats</string>
+    <string name="new_chat">New chat</string>
     <string name="conversation_archived">Chat archived</string>
 
     <!-- Automatic backups -->
@@ -210,4 +224,21 @@
     <string name="conn_seconds">%d s</string>
     <string name="conn_minutes">%1$d min %2$d s</string>
     <string name="conn_hours">%1$d h %2$d min</string>
+    <!-- short menu titles -->
+    <string name="menu_s_search">Search</string>
+    <string name="menu_s_sort_az">Sort A–Z</string>
+    <string name="menu_s_scheduled">Scheduled</string>
+    <string name="menu_s_saved_info">Saved info</string>
+    <string name="menu_s_auto_reply">Auto reply</string>
+    <string name="menu_s_archived">Archived</string>
+    <string name="menu_s_call">Call</string>
+    <string name="menu_s_unarchive">Unarchive</string>
+    <string name="menu_s_add_person">Add person</string>
+    <string name="menu_s_add_contact">Add to contacts</string>
+    <string name="menu_s_copy_number">Copy number</string>
+    <string name="menu_s_rename">Rename</string>
+    <string name="menu_s_details">Details</string>
+    <string name="menu_s_mark_unread">Mark unread</string>
+    <string name="menu_s_block">Block</string>
+    <string name="menu_s_restore">Restore all</string>
 </resources>

@@ -7,32 +7,38 @@
         android:id="@+id/advanced_search"
         android:icon="@drawable/ic_globe_vector"
         android:showAsAction="always"
-        android:title="@string/menu_search_messages"
+        android:title="@string/menu_s_search"
         app:showAsAction="always" />
     <item
         android:id="@+id/advanced_search_menu"
         android:showAsAction="never"
-        android:title="@string/menu_search_messages"
+        android:title="@string/menu_s_search"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/sort_alphabetically"
+        android:checkable="true"
+        android:showAsAction="never"
+        android:title="@string/menu_s_sort_az"
         app:showAsAction="never" />
     <item
         android:id="@+id/scheduled_messages"
         android:showAsAction="never"
-        android:title="@string/menu_scheduled_messages"
+        android:title="@string/menu_s_scheduled"
         app:showAsAction="never" />
     <item
         android:id="@+id/info_log"
         android:showAsAction="never"
-        android:title="@string/menu_received_info"
+        android:title="@string/menu_s_saved_info"
         app:showAsAction="never" />
     <item
         android:id="@+id/auto_reply"
         android:showAsAction="never"
-        android:title="@string/menu_auto_reply"
+        android:title="@string/menu_s_auto_reply"
         app:showAsAction="never" />
     <item
         android:id="@+id/show_archived"
         android:showAsAction="never"
-        android:title="@string/menu_archived_messages"
+        android:title="@string/menu_s_archived"
         app:showAsAction="never" />
     <item
         android:id="@+id/settings"

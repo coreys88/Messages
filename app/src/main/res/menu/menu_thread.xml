@@ -7,33 +7,33 @@
         android:id="@+id/dial_number"
         android:icon="@drawable/ic_phone_vector"
         android:showAsAction="always"
-        android:title="@string/dial_number"
+        android:title="@string/menu_s_call"
         app:showAsAction="always" />
     <item
         android:id="@+id/search_in_conversation"
         android:icon="@drawable/ic_search_vector"
         android:showAsAction="ifRoom"
-        android:title="@string/menu_search_messages"
+        android:title="@string/menu_s_search"
         app:showAsAction="ifRoom" />
     <item
         android:id="@+id/search_in_conversation_menu"
         android:showAsAction="never"
-        android:title="@string/menu_search_messages"
+        android:title="@string/menu_s_search"
         app:showAsAction="never" />
     <item
         android:id="@+id/scheduled_in_conversation"
         android:showAsAction="never"
-        android:title="@string/menu_scheduled_messages"
+        android:title="@string/menu_s_scheduled"
         app:showAsAction="never" />
     <item
         android:id="@+id/info_log_conversation"
         android:showAsAction="never"
-        android:title="@string/menu_received_info"
+        android:title="@string/menu_s_saved_info"
         app:showAsAction="never" />
     <item
         android:id="@+id/auto_reply_conversation"
         android:showAsAction="never"
-        android:title="@string/menu_auto_reply"
+        android:title="@string/menu_s_auto_reply"
         app:showAsAction="never" />
     <item
         android:id="@+id/archive"
@@ -45,40 +45,40 @@
         android:id="@+id/unarchive"
         android:icon="@drawable/ic_unarchive_vector"
         android:showAsAction="always"
-        android:title="@string/unarchive"
+        android:title="@string/menu_s_unarchive"
         app:showAsAction="always" />
     <item
         android:id="@+id/manage_people"
         android:showAsAction="never"
-        android:title="@string/add_person"
+        android:title="@string/menu_s_add_person"
         app:showAsAction="never" />
     <item
         android:id="@+id/add_number_to_contact"
-        android:title="@string/add_number_to_contact"
+        android:title="@string/menu_s_add_contact"
         app:showAsAction="never" />
     <item
         android:id="@+id/copy_number"
-        android:title="@string/copy_number_to_clipboard"
+        android:title="@string/menu_s_copy_number"
         app:showAsAction="never" />
     <item
         android:id="@+id/rename_conversation"
         android:showAsAction="never"
-        android:title="@string/rename_conversation"
+        android:title="@string/menu_s_rename"
         app:showAsAction="never" />
     <item
         android:id="@+id/conversation_details"
         android:showAsAction="never"
-        android:title="@string/conversation_details"
+        android:title="@string/menu_s_details"
         app:showAsAction="never" />
     <item
         android:id="@+id/mark_as_unread"
         android:showAsAction="never"
-        android:title="@string/mark_as_unread"
+        android:title="@string/menu_s_mark_unread"
         app:showAsAction="never" />
     <item
         android:id="@+id/block_number"
         android:showAsAction="never"
-        android:title="@string/block_number"
+        android:title="@string/menu_s_block"
         app:showAsAction="never" />
     <item
         android:id="@+id/delete"
@@ -89,7 +89,7 @@
     <item
         android:id="@+id/restore"
         android:showAsAction="never"
-        android:title="@string/restore_all_messages"
+        android:title="@string/menu_s_restore"
         app:showAsAction="never" />
     <item
         android:id="@+id/thread_settings"

@@ -23,6 +23,7 @@ import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.activities.SimpleActivity
+import org.fossify.messages.helpers.Graphite
 import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getAllDrafts
@@ -143,13 +144,21 @@ abstract class BaseConversationsAdapter(
     private fun setupView(view: View, conversation: Conversation) {
         ItemConversationBinding.bind(view).apply {
             root.setupViewBackground(activity)
+            val isPinned = activity.config.pinnedConversations.contains(conversation.threadId.toString())
+            // pinned chats sit on a soft rounded card; the selection highlight moves on top of it
+            if (isPinned) {
+                root.foreground = root.background
+                root.background = Graphite.rounded(Graphite.surface(activity), Graphite.dp(activity, 18f))
+            } else {
+                root.foreground = null
+            }
+            root.clipToOutline = isPinned
+
             val smsDraft = drafts[conversation.threadId]
             draftIndicator.beVisibleIf(!smsDraft.isNullOrEmpty())
-            draftIndicator.setTextColor(properPrimaryColor)
+            draftIndicator.setTextColor(Graphite.DRAFT)
 
-            pinIndicator.beVisibleIf(
-                activity.config.pinnedConversations.contains(conversation.threadId.toString())
-            )
+            pinIndicator.beVisibleIf(isPinned)
             pinIndicator.applyColorFilter(textColor)
 
             conversationFrame.isSelected = selectedKeys.contains(conversation.hashCode())
@@ -189,6 +198,13 @@ abstract class BaseConversationsAdapter(
 
             arrayListOf(conversationAddress, conversationBodyShort, conversationDate).forEach {
                 it.setTextColor(textColor)
+            }
+            // unread chats show their time in the accent colour
+            if (isUnread) {
+                conversationDate.setTextColor(properPrimaryColor)
+                conversationDate.alpha = 1f
+            } else {
+                conversationDate.alpha = 0.7f
             }
 
             setupBadgeCount(unreadCountBadge, isUnread, conversation.unreadCount)

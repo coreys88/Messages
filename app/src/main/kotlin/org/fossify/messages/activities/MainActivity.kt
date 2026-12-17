@@ -1,5 +1,6 @@
 package org.fossify.messages.activities
 
+import androidx.core.view.updateLayoutParams
 import android.graphics.Canvas
 import android.net.Uri
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -9,6 +10,7 @@ import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.messages.extensions.updateConversationArchivedStatus
 import org.fossify.commons.extensions.notificationManager
+import org.fossify.messages.views.ChatSectionDecoration
 import org.fossify.messages.helpers.refreshConversations
 import android.annotation.SuppressLint
 import android.app.role.RoleManager
@@ -108,6 +110,11 @@ class MainActivity : SimpleActivity() {
 
         setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.conversationsList))
         setupSwipeToArchive()
+        binding.conversationsList.addItemDecoration(ChatSectionDecoration(this) { position ->
+            getOrCreateConversationsAdapter().currentList.getOrNull(position)?.let {
+                config.pinnedConversations.contains(it.threadId.toString())
+            }
+        })
         restoreArchiveIfSupported()
 
         checkAndDeleteOldRecycleBinMessages()
@@ -145,6 +152,12 @@ class MainActivity : SimpleActivity() {
         }
 
         val properPrimaryColor = getProperPrimaryColor()
+        binding.conversationsFab.apply {
+            val onAccent = properPrimaryColor.getContrastColor()
+            backgroundTintList = android.content.res.ColorStateList.valueOf(properPrimaryColor)
+            setTextColor(onAccent)
+            iconTint = android.content.res.ColorStateList.valueOf(onAccent)
+        }
         binding.noConversationsPlaceholder2.setTextColor(properPrimaryColor)
         binding.noConversationsPlaceholder2.underlineText()
         binding.conversationsFastscroller.updateColors(properPrimaryColor)
@@ -202,6 +215,7 @@ class MainActivity : SimpleActivity() {
                 R.id.auto_reply -> startActivity(Intent(this, AutoReplyActivity::class.java))
                 R.id.info_log -> startActivity(Intent(this, InfoLogActivity::class.java))
                 R.id.show_archived -> launchArchivedConversations()
+                R.id.sort_alphabetically -> toggleAlphabeticalSort()
                 R.id.settings -> launchSettings()
                 R.id.about -> launchAbout()
                 else -> return@setOnMenuItemClickListener false
@@ -213,6 +227,17 @@ class MainActivity : SimpleActivity() {
     private fun refreshMenuItems() {
         binding.mainMenu.requireToolbar().menu.apply {
             findItem(R.id.show_archived).isVisible = config.isArchiveAvailable
+            findItem(R.id.sort_alphabetically).isChecked = config.sortChatsAlphabetically
+        }
+    }
+
+    private fun toggleAlphabeticalSort() {
+        config.sortChatsAlphabetically = !config.sortChatsAlphabetically
+        refreshMenuItems()
+        val current = ArrayList(getOrCreateConversationsAdapter().currentList)
+        if (current.isNotEmpty()) {
+            setupConversations(current)
+            binding.conversationsList.scrollToPosition(0)
         }
     }
 
@@ -305,6 +330,16 @@ class MainActivity : SimpleActivity() {
 
         binding.conversationsFab.setOnClickListener {
             launchNewConversation()
+        }
+        // keep the New chat button clear of the gesture bar
+        val fabMargin = (20 * resources.displayMetrics.density).toInt()
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.conversationsFab) { view, insets ->
+            val bars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            view.updateLayoutParams<android.view.ViewGroup.MarginLayoutParams> {
+                bottomMargin = fabMargin + bars.bottom
+                rightMargin = fabMargin + bars.right
+            }
+            insets
         }
     }
 
@@ -429,7 +464,14 @@ class MainActivity : SimpleActivity() {
             .sortedWith(
                 compareByDescending<Conversation> {
                     config.pinnedConversations.contains(it.threadId.toString())
-                }.thenByDescending { it.date }
+                }.let { pinnedFirst ->
+                    // pinned chats stay on top either way; the rest go A–Z by name or newest first
+                    if (config.sortChatsAlphabetically) {
+                        pinnedFirst.thenBy(String.CASE_INSENSITIVE_ORDER) { it.title.trim() }.thenByDescending { it.date }
+                    } else {
+                        pinnedFirst.thenByDescending { it.date }
+                    }
+                }
             ).toMutableList() as ArrayList<Conversation>
 
         if (cached && config.appRunCount == 1) {
@@ -484,7 +526,14 @@ class MainActivity : SimpleActivity() {
     /** Swiping a chat to the left archives it, with Undo. */
     private fun setupSwipeToArchive() {
         val archiveIcon = AppCompatResources.getDrawable(this, R.drawable.ic_archive_vector)?.mutate()
-        val background = android.graphics.Paint()
+        val background = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        val density = resources.displayMetrics.density
+        val labelPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = 12 * resources.displayMetrics.scaledDensity
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+            textAlign = android.graphics.Paint.Align.CENTER
+        }
+        val archiveLabel = getString(R.string.archive)
         val callback = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
             override fun getSwipeDirs(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder): Int {
                 val allowed = config.isArchiveAvailable && !getOrCreateConversationsAdapter().isSelecting
@@ -509,15 +558,29 @@ class MainActivity : SimpleActivity() {
             ) {
                 if (dX < 0) {
                     val item = viewHolder.itemView
-                    background.color = getProperPrimaryColor()
-                    c.drawRect(item.right + dX, item.top.toFloat(), item.right.toFloat(), item.bottom.toFloat(), background)
-                    archiveIcon?.let { icon ->
-                        val size = (item.height * 0.4f).toInt().coerceAtMost(icon.intrinsicWidth * 2)
-                        val margin = (item.height - size) / 2
-                        val right = item.right - margin
-                        icon.setBounds(right - size, item.top + margin, right, item.top + margin + size)
-                        icon.setTint(getProperPrimaryColor().getContrastColor())
-                        if (-dX > margin + size) icon.draw(c)
+                    val accent = getProperPrimaryColor()
+                    val onAccent = accent.getContrastColor()
+                    val radius = 18 * density
+                    background.color = accent
+                    c.drawRoundRect(
+                        item.right + dX - radius, item.top.toFloat(), item.right.toFloat(), item.bottom.toFloat(),
+                        radius, radius, background
+                    )
+                    // icon with an "Archive" label, centred in the strip the swipe uncovers first
+                    val zone = 104 * density
+                    val centerX = item.right - zone / 2
+                    val size = (22 * density).toInt()
+                    val gap = 4 * density
+                    val blockHeight = size + gap + labelPaint.textSize
+                    val top = item.top + (item.height - blockHeight) / 2
+                    if (-dX > zone * 0.75f) {
+                        archiveIcon?.let { icon ->
+                            icon.setBounds((centerX - size / 2).toInt(), top.toInt(), (centerX + size / 2).toInt(), top.toInt() + size)
+                            icon.setTint(onAccent)
+                            icon.draw(c)
+                        }
+                        labelPaint.color = onAccent
+                        c.drawText(archiveLabel, centerX, top + size + gap + labelPaint.textSize * 0.85f, labelPaint)
                     }
                 }
                 super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)

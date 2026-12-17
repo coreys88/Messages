@@ -86,6 +86,7 @@ import org.fossify.messages.extensions.startContactDetailsIntent
 import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.helpers.EXTRA_VCARD_URI
 import org.fossify.messages.helpers.THREAD_DATE_TIME
+import org.fossify.messages.helpers.Graphite
 import org.fossify.messages.helpers.THREAD_RECEIVED_MESSAGE
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE_ERROR
@@ -412,6 +413,7 @@ class ThreadAdapter(
             } else {
                 setupSentMessageView(messageBinding = this, message = message)
             }
+            applyBubbleGrouping(this, message, holder.bindingAdapterPosition)
 
             threadMessageAttachmentsHolder.removeAllViews()
             if (message.attachment?.attachments?.isNotEmpty() == true) {
@@ -491,6 +493,41 @@ class ThreadAdapter(
         textView.setTextIsSelectable(false)
         textView.customSelectionActionModeCallback = null
         textView.movementMethod = LinkMovementMethod.getInstance()
+    }
+
+    /** True when [a] and [b] come from the same side and sender within two minutes of each other. */
+    private fun sameGroup(a: Message, b: Any?): Boolean {
+        if (b !is Message) return false
+        return a.isReceivedMessage() == b.isReceivedMessage() &&
+            (!a.isReceivedMessage() || a.senderPhoneNumber == b.senderPhoneNumber) &&
+            kotlin.math.abs(a.date - b.date) <= 120
+    }
+
+    /**
+     * Back-to-back messages from one sender read as a group: the corners where bubbles meet get
+     * tighter, and a received group shows the sender's photo only beside its last bubble.
+     */
+    private fun applyBubbleGrouping(binding: ItemMessageBinding, message: Message, position: Int) {
+        val joinedAbove = position > 0 && sameGroup(message, currentList.getOrNull(position - 1))
+        val joinedBelow = position >= 0 && sameGroup(message, currentList.getOrNull(position + 1))
+        val big = Graphite.dp(activity, 20f)
+        val small = Graphite.dp(activity, 6f)
+        val outerTop = if (joinedAbove) small else big
+        val received = message.isReceivedMessage()
+        val color = if (received) Graphite.raised(activity) else activity.getProperPrimaryColor()
+        // radii go top-left, top-right, bottom-right, bottom-left, two values each
+        val radii = if (received) {
+            floatArrayOf(outerTop, outerTop, big, big, big, big, small, small)
+        } else {
+            floatArrayOf(big, big, outerTop, outerTop, small, small, big, big)
+        }
+        binding.threadMessageBody.background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(color)
+            cornerRadii = radii
+        }
+        if (received) {
+            binding.threadMessageSenderPhoto.visibility = if (joinedBelow) View.INVISIBLE else View.VISIBLE
+        }
     }
 
     private fun setupReceivedMessageView(messageBinding: ItemMessageBinding, message: Message) {
@@ -699,7 +736,7 @@ class ThreadAdapter(
                 text = (dateTime.date * 1000L).formatDateOrTime(
                     context = context,
                     hideTimeOnOtherDays = false,
-                    showCurrentYear = false
+                    showCurrentYear = true
                 )
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
             }

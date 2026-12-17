@@ -141,6 +141,61 @@ object InfoLog {
         }
     }
 
+    /** One dated block of a document: its date line and its item lines ("  Link: …", "  Message: …"). */
+    class Entry(val date: String, val items: MutableList<String>)
+
+    class Parsed(val header: List<String>, val entries: List<Entry>)
+
+    /** Splits a document into its title lines and dated entries, as written by [maybeRecord]. */
+    fun parse(text: String): Parsed {
+        val lines = text.lines()
+        var i = 0
+        val header = mutableListOf<String>()
+        if (lines.size >= 2 && lines[1].startsWith("=")) {
+            header.add(lines[0]); header.add(lines[1]); i = 2
+        }
+        val entries = mutableListOf<Entry>()
+        var current: Entry? = null
+        while (i < lines.size) {
+            val line = lines[i++]
+            when {
+                line.isBlank() -> current = null
+                line.startsWith(" ") && current != null -> current.items.add(line)
+                current == null -> current = Entry(line, mutableListOf()).also { entries.add(it) }
+                // an unexpected unindented line inside an entry is kept as an item
+                else -> current.items.add(line)
+            }
+        }
+        return Parsed(header, entries)
+    }
+
+    /**
+     * Removes the given items, each as (entry index, item index). An entry with nothing left is dropped, and the
+     * file is deleted when no entries remain. The copy in the chosen folder is left alone.
+     */
+    fun deleteItems(context: Context, file: File, toRemove: Set<Pair<Int, Int>>) {
+        synchronized(lock) {
+            if (!file.exists()) return
+            val parsed = parse(file.readText())
+            val kept = parsed.entries.mapIndexedNotNull { e, entry ->
+                val items = entry.items.filterIndexed { k, _ -> (e to k) !in toRemove }
+                if (items.isEmpty()) null else Entry(entry.date, items.toMutableList())
+            }
+            if (kept.isEmpty()) {
+                file.delete()
+                return
+            }
+            val text = buildString {
+                parsed.header.forEach { append(it).append("\n") }
+                kept.forEach { entry ->
+                    append("\n").append(entry.date).append("\n")
+                    entry.items.forEach { append(it).append("\n") }
+                }
+            }
+            file.writeText(text)
+        }
+    }
+
     fun delete(context: Context, file: File) {
         synchronized(lock) { file.delete() }
     }
