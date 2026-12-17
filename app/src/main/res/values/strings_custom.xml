@@ -83,7 +83,7 @@
     <string name="info_log_title">Saved info</string>
     <string name="info_log_menu">Saved info from contacts</string>
     <string name="info_log_this_contact">Saved info from this contact</string>
-    <string name="info_log_enable">Save links, numbers and addresses people send me</string>
+    <string name="info_log_enable">Save links, emails, numbers and addresses people send me</string>
     <string name="info_log_save_phones">Phone numbers</string>
     <string name="info_log_save_addresses">Addresses</string>
     <string name="info_log_save_numbers">Other strings of 4 or more digits</string>
@@ -95,11 +95,13 @@
     <string name="info_log_folder_none">Not set, files are only kept in the app</string>
     <string name="info_log_folder_stop">Stop saving to this folder</string>
     <string name="info_log_folder_info">Pick a folder such as Documents to open the files in other apps. Each contact gets one text file that grows over time.</string>
-    <string name="info_log_no_files">Nothing saved yet. When someone texts you a link, phone number, address or a string of numbers, it\'s added to a dated document under their name.</string>
+    <string name="info_log_no_files">Nothing saved yet. When someone texts you a link, email address, phone number, address or a string of numbers, it\'s added to a dated document under their name.</string>
     <string name="info_log_empty_contact">Nothing saved from this contact yet</string>
     <string name="info_log_file_title">Info from %s</string>
     <string name="info_log_link">Link</string>
     <string name="info_log_save_links">Web links</string>
+    <string name="info_log_email">Email</string>
+    <string name="info_log_save_emails">Email addresses</string>
     <string name="info_log_phone">Phone number</string>
     <string name="info_log_address">Address</string>
     <string name="info_log_number">Number</string>

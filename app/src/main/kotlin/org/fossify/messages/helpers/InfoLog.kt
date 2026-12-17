@@ -9,7 +9,7 @@ import org.fossify.messages.extensions.config
 import java.io.File
 
 /**
- * Keeps one running text document per contact with the phone numbers, addresses and
+ * Keeps one running text document per contact with the links, email addresses, phone numbers, addresses and
  * number strings they've sent, each entry dated.
  *
  * Files always live in the app's private storage (shown in the "Saved info" screen) and are
@@ -46,7 +46,8 @@ object InfoLog {
                 addresses = config.infoLogAddresses,
                 numbers = config.infoLogNumbers,
                 skipCode = null,
-                links = config.infoLogLinks
+                links = config.infoLogLinks,
+                emails = config.infoLogEmails
             )
             if (items.isEmpty()) return
 
@@ -86,6 +87,7 @@ object InfoLog {
                 val label = context.getString(
                     when (item.kind) {
                         MessageInfoExtractor.Kind.LINK -> R.string.info_log_link
+                        MessageInfoExtractor.Kind.EMAIL -> R.string.info_log_email
                         MessageInfoExtractor.Kind.PHONE -> R.string.info_log_phone
                         MessageInfoExtractor.Kind.ADDRESS -> R.string.info_log_address
                         MessageInfoExtractor.Kind.NUMBER -> R.string.info_log_number

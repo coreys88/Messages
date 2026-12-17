@@ -68,6 +68,7 @@ class InfoLogActivity : SimpleActivity() {
         }
         bind(infoLogEnabled, infoLogEnabledHolder, { config.infoLogEnabled }, { config.infoLogEnabled = it })
         bind(infoLogLinks, infoLogLinksHolder, { config.infoLogLinks }, { config.infoLogLinks = it })
+        bind(infoLogEmails, infoLogEmailsHolder, { config.infoLogEmails }, { config.infoLogEmails = it })
         bind(infoLogPhones, infoLogPhonesHolder, { config.infoLogPhones }, { config.infoLogPhones = it })
         bind(infoLogAddresses, infoLogAddressesHolder, { config.infoLogAddresses }, { config.infoLogAddresses = it })
         bind(infoLogNumbers, infoLogNumbersHolder, { config.infoLogNumbers }, { config.infoLogNumbers = it })
@@ -85,7 +86,7 @@ class InfoLogActivity : SimpleActivity() {
     private fun updateEnabledState() = binding.apply {
         val enabled = config.infoLogEnabled
         listOf(
-            infoLogLinksHolder, infoLogPhonesHolder, infoLogAddressesHolder, infoLogNumbersHolder,
+            infoLogLinksHolder, infoLogEmailsHolder, infoLogPhonesHolder, infoLogAddressesHolder, infoLogNumbersHolder,
             infoLogSkipCodesHolder, infoLogIncludeMessageHolder, infoLogFolderHolder
         ).forEach {
             it.alpha = if (enabled) 1f else 0.5f

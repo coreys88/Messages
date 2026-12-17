@@ -71,6 +71,21 @@
             </RelativeLayout>
 
             <RelativeLayout
+                android:id="@+id/info_log_emails_holder"
+                style="@style/SettingsHolderSwitchStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <org.fossify.commons.views.MyMaterialSwitch
+                    android:id="@+id/info_log_emails"
+                    style="@style/SettingsSwitchStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/info_log_save_emails" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
                 android:id="@+id/info_log_phones_holder"
                 style="@style/SettingsHolderSwitchStyle"
                 android:layout_width="match_parent"

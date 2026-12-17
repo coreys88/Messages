@@ -3,7 +3,7 @@ package org.fossify.messages.helpers
 import android.util.Patterns
 
 /**
- * Finds useful bits in a message: one-time verification codes, phone numbers,
+ * Finds useful bits in a message: one-time verification codes, links, email addresses, phone numbers,
  * street addresses and other strings of numbers.
  */
 object MessageInfoExtractor {
@@ -43,7 +43,7 @@ object MessageInfoExtractor {
 
     // ---- Info for the saved-info log ----
 
-    enum class Kind { LINK, PHONE, ADDRESS, NUMBER }
+    enum class Kind { LINK, EMAIL, PHONE, ADDRESS, NUMBER }
 
     data class Item(val kind: Kind, val value: String)
 
@@ -119,6 +119,16 @@ object MessageInfoExtractor {
         return result
     }
 
+    // name@example.com, first.last+tag@mail.example.co.uk
+    private val EMAIL = Regex("(?<![\\w.+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}(?![\\w-])")
+
+    /** Email addresses such as name@example.com. */
+    fun findEmails(body: String): List<Pair<String, IntRange>> =
+        EMAIL.findAll(body).map { m ->
+            val value = m.value.trimEnd('.')
+            value to (m.range.first until m.range.first + value.length)
+        }.filter { (value, _) -> !value.startsWith('.') && !value.substringBefore('@').endsWith('.') }.toList()
+
     fun findPhoneNumbers(body: String): List<Pair<String, IntRange>> {
         val matcher = Patterns.PHONE.matcher(body)
         val result = ArrayList<Pair<String, IntRange>>()
@@ -146,12 +156,21 @@ object MessageInfoExtractor {
         numbers: Boolean,
         skipCode: String?,
         links: Boolean = true,
+        emails: Boolean = true,
     ): List<Item> {
         val taken = ArrayList<IntRange>()
         val items = ArrayList<Item>()
         fun free(r: IntRange) = taken.none { it.first <= r.last && r.first <= it.last }
 
-        // links go first so the digits inside them aren't reported again as numbers
+        // email addresses first so their domains aren't reported again as links, nor their digits as numbers
+        findEmails(body).forEach { (value, range) ->
+            if (free(range)) {
+                taken.add(range)
+                if (emails) items.add(Item(Kind.EMAIL, value))
+            }
+        }
+
+        // links next so the digits inside them aren't reported again as numbers
         findLinks(body).forEach { (value, range) ->
             if (free(range)) {
                 taken.add(range)
