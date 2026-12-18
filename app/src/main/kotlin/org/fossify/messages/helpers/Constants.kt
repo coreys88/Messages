@@ -130,6 +130,10 @@ const val AUTO_REPLY_DELAY_SECONDS = "auto_reply_delay_seconds"
 const val AUTO_REPLY_THREAD_MODE_PREFIX = "auto_reply_thread_mode_"
 const val AUTO_REPLY_THREAD_TEXT_PREFIX = "auto_reply_thread_text_"
 const val AUTO_REPLY_LAST_SENT_PREFIX = "auto_reply_last_sent_"
+const val MISSED_CALL_REPLY_ENABLED = "missed_call_reply_enabled"
+const val MISSED_CALL_REPLY_MESSAGE = "missed_call_reply_message"
+const val MISSED_CALL_REPLY_DECLINED = "missed_call_reply_declined"
+const val MISSED_CALL_LAST_HANDLED = "missed_call_last_handled"
 const val SEND_DELAY_SECONDS = "send_delay_seconds"
 
 // per-conversation auto-reply modes

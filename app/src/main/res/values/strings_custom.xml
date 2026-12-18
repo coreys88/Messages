@@ -26,6 +26,14 @@
     <string name="auto_reply_needs_message">Write a reply message first</string>
     <string name="auto_reply_safety_note">Short codes and named senders (banks, carriers, verification codes) never get an auto-reply.</string>
     <string name="auto_reply_active">Auto-reply is on</string>
+    <string name="missed_call_section">Missed calls</string>
+    <string name="missed_call_enable">Text people whose calls I miss</string>
+    <string name="missed_call_message">Missed-call message</string>
+    <string name="missed_call_message_same">Same as the reply message above</string>
+    <string name="missed_call_message_hint">e.g. Sorry I missed your call, I\'ll call you back soon.</string>
+    <string name="missed_call_declined">Also when I decline a call</string>
+    <string name="missed_call_info">Uses the settings above too: contacts only, how often, the wait, and the per-conversation rules. Hidden and private numbers never get a reply.</string>
+    <string name="missed_call_needs_permission">Allow call history access so Messages+ can see who called</string>
 
     <!-- Send delay -->
     <string name="send_delay">Delay before sending</string>

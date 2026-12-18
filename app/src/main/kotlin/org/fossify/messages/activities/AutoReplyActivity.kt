@@ -4,10 +4,12 @@ import android.os.Bundle
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.getProperPrimaryColor
+import org.fossify.commons.extensions.hasPermission
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.updateTextColors
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
+import org.fossify.commons.helpers.PERMISSION_READ_CALL_LOG
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.RadioItem
 import org.fossify.messages.R
@@ -37,9 +39,10 @@ class AutoReplyActivity : SimpleActivity() {
         super.onResume()
         setupTopAppBar(binding.autoReplyAppbar, NavigationIcon.Arrow)
         setupGlobal()
+        setupMissedCalls()
         refreshRules()
         updateTextColors(binding.autoReplyNestedScrollview)
-        arrayOf(binding.autoReplyGlobalLabel, binding.autoReplyRulesLabel).forEach {
+        arrayOf(binding.autoReplyGlobalLabel, binding.missedCallLabel, binding.autoReplyRulesLabel).forEach {
             it.setTextColor(getProperPrimaryColor())
         }
     }
@@ -82,6 +85,66 @@ class AutoReplyActivity : SimpleActivity() {
         }
     }
 
+    private fun setupMissedCalls() = binding.apply {
+        // Switched on but the permission was revoked in Settings: show it as off.
+        if (config.missedCallReplyEnabled && !hasPermission(PERMISSION_READ_CALL_LOG)) config.missedCallReplyEnabled = false
+        missedCallEnabled.isChecked = config.missedCallReplyEnabled
+        missedCallEnabledHolder.setOnClickListener {
+            if (missedCallEnabled.isChecked) {
+                missedCallEnabled.isChecked = false
+                config.missedCallReplyEnabled = false
+                return@setOnClickListener
+            }
+            if (config.missedCallReplyMessage.isBlank() && config.autoReplyMessage.isBlank()) {
+                editMissedCallMessage(enableAfter = true)
+                return@setOnClickListener
+            }
+            enableMissedCalls()
+        }
+
+        updateMissedCallSummary()
+        missedCallMessageHolder.setOnClickListener { editMissedCallMessage(enableAfter = false) }
+
+        missedCallDeclined.isChecked = config.missedCallReplyDeclined
+        missedCallDeclinedHolder.setOnClickListener {
+            missedCallDeclined.toggle()
+            config.missedCallReplyDeclined = missedCallDeclined.isChecked
+        }
+    }
+
+    private fun enableMissedCalls() {
+        handlePermission(PERMISSION_READ_CALL_LOG) { granted ->
+            if (!granted) {
+                toast(R.string.missed_call_needs_permission)
+                return@handlePermission
+            }
+            // Only calls from now on: never text people about calls missed before this was switched on.
+            config.missedCallLastHandled = System.currentTimeMillis()
+            config.missedCallReplyEnabled = true
+            binding.missedCallEnabled.isChecked = true
+        }
+    }
+
+    private fun editMissedCallMessage(enableAfter: Boolean) {
+        TextInputDialog(
+            activity = this,
+            titleId = R.string.missed_call_message,
+            initialText = config.missedCallReplyMessage,
+            hint = getString(R.string.missed_call_message_hint)
+        ) { text ->
+            config.missedCallReplyMessage = text
+            updateMissedCallSummary()
+            if (enableAfter && (text.isNotBlank() || config.autoReplyMessage.isNotBlank())) enableMissedCalls()
+        }
+    }
+
+    private fun updateMissedCallSummary() {
+        binding.missedCallMessage.text = config.missedCallReplyMessage.ifBlank {
+            if (config.autoReplyMessage.isBlank()) getString(R.string.auto_reply_message_not_set)
+            else getString(R.string.missed_call_message_same)
+        }
+    }
+
     private fun editGlobalMessage(enableAfter: Boolean) {
         TextInputDialog(
             activity = this,
@@ -97,6 +160,7 @@ class AutoReplyActivity : SimpleActivity() {
             }
             binding.autoReplyEnabled.isChecked = config.autoReplyEnabled
             updateMessageSummary()
+            updateMissedCallSummary()
         }
     }
 

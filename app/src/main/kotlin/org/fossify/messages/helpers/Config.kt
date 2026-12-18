@@ -174,6 +174,25 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getInt(AUTO_REPLY_DELAY_SECONDS, 0)
         set(value) = prefs.edit().putInt(AUTO_REPLY_DELAY_SECONDS, value.coerceIn(0, 15)).apply()
 
+    /** Text people whose calls ring out unanswered (and, if [missedCallReplyDeclined], calls I decline). */
+    var missedCallReplyEnabled: Boolean
+        get() = prefs.getBoolean(MISSED_CALL_REPLY_ENABLED, false)
+        set(value) = prefs.edit().putBoolean(MISSED_CALL_REPLY_ENABLED, value).apply()
+
+    /** Blank means "use [autoReplyMessage]". */
+    var missedCallReplyMessage: String
+        get() = prefs.getString(MISSED_CALL_REPLY_MESSAGE, "")!!
+        set(value) = prefs.edit().putString(MISSED_CALL_REPLY_MESSAGE, value).apply()
+
+    var missedCallReplyDeclined: Boolean
+        get() = prefs.getBoolean(MISSED_CALL_REPLY_DECLINED, true)
+        set(value) = prefs.edit().putBoolean(MISSED_CALL_REPLY_DECLINED, value).apply()
+
+    /** Call-log date (ms) of the newest call already looked at, so no call is replied to twice. */
+    var missedCallLastHandled: Long
+        get() = prefs.getLong(MISSED_CALL_LAST_HANDLED, 0L)
+        set(value) = prefs.edit().putLong(MISSED_CALL_LAST_HANDLED, value).apply()
+
     fun getAutoReplyThreadMode(threadId: Long) =
         prefs.getInt(AUTO_REPLY_THREAD_MODE_PREFIX + threadId, AUTO_REPLY_MODE_GLOBAL)
 

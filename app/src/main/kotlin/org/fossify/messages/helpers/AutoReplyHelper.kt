@@ -28,7 +28,10 @@ import org.fossify.messages.receivers.AutoReplyReceiver
  *    (even if the global auto-reply is off), "off" never replies.
  *  - Short codes and alphanumeric senders (banks, carriers, 2FA codes) never get a reply.
  *  - The same sender gets at most one reply per cooldown window, and never more than one per minute,
- *    which also stops two auto-repliers from looping forever.
+ *    which also stops two auto-repliers from looping forever. The window is shared by texts and
+ *    missed calls, so someone who calls and then texts gets one reply, not two.
+ *  - Missed calls use their own message (falling back to the text reply message); the contacts-only,
+ *    cooldown, delay and per-conversation rules apply to them the same way.
  */
 object AutoReplyHelper {
     private const val MIN_INTERVAL_MS = 60_000L
@@ -42,6 +45,15 @@ object AutoReplyHelper {
         }
     }
 
+    fun resolveMissedCallText(context: Context, threadId: Long): String? {
+        val config = context.config
+        return when (config.getAutoReplyThreadMode(threadId)) {
+            AUTO_REPLY_MODE_OFF -> null
+            AUTO_REPLY_MODE_CUSTOM -> config.getAutoReplyThreadText(threadId).takeIf { it.isNotBlank() }
+            else -> config.missedCallReplyMessage.ifBlank { config.autoReplyMessage }.takeIf { it.isNotBlank() }
+        }
+    }
+
     fun isReplyableAddress(address: String): Boolean {
         if (address.isBlank() || isShortCodeWithLetters(address)) return false
         val digits = address.filter { it.isDigit() }
@@ -49,9 +61,12 @@ object AutoReplyHelper {
     }
 
     /** Must be called from a background thread. */
-    fun maybeAutoReply(context: Context, address: String, threadId: Long, subscriptionId: Int) {
+    fun maybeAutoReply(
+        context: Context, address: String, threadId: Long, subscriptionId: Int, missedCall: Boolean = false,
+    ) {
         try {
-            val text = resolveReplyText(context, threadId) ?: return
+            val text = (if (missedCall) resolveMissedCallText(context, threadId) else resolveReplyText(context, threadId))
+                ?: return
             if (!isReplyableAddress(address)) return
 
             val config = context.config

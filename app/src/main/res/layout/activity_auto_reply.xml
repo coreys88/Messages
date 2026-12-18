@@ -150,6 +150,77 @@
             <include layout="@layout/divider" />
 
             <TextView
+                android:id="@+id/missed_call_label"
+                style="@style/SettingsSectionLabelStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/missed_call_section" />
+
+            <RelativeLayout
+                android:id="@+id/missed_call_enabled_holder"
+                style="@style/SettingsHolderSwitchStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <org.fossify.commons.views.MyMaterialSwitch
+                    android:id="@+id/missed_call_enabled"
+                    style="@style/SettingsSwitchStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/missed_call_enable" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/missed_call_message_holder"
+                style="@style/SettingsHolderTextViewStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <org.fossify.commons.views.MyTextView
+                    android:id="@+id/missed_call_message_label"
+                    style="@style/SettingsTextLabelStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/missed_call_message" />
+
+                <org.fossify.commons.views.MyTextView
+                    android:id="@+id/missed_call_message"
+                    style="@style/SettingsTextValueStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/missed_call_message_label" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/missed_call_declined_holder"
+                style="@style/SettingsHolderSwitchStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <org.fossify.commons.views.MyMaterialSwitch
+                    android:id="@+id/missed_call_declined"
+                    style="@style/SettingsSwitchStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/missed_call_declined" />
+
+            </RelativeLayout>
+
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/missed_call_info"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:alpha="0.7"
+                android:paddingHorizontal="@dimen/activity_margin"
+                android:paddingVertical="@dimen/medium_margin"
+                android:text="@string/missed_call_info"
+                android:textSize="@dimen/smaller_text_size" />
+
+            <include layout="@layout/divider" />
+
+            <TextView
                 android:id="@+id/auto_reply_rules_label"
                 style="@style/SettingsSectionLabelStyle"
                 android:layout_width="match_parent"
