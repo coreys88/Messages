@@ -262,9 +262,13 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getBoolean(GRAPHITE_THEME_APPLIED, false)
         set(value) = prefs.edit().putBoolean(GRAPHITE_THEME_APPLIED, value).apply()
 
-    var sortChatsAlphabetically: Boolean
-        get() = prefs.getBoolean(SORT_CHATS_ALPHABETICALLY, false)
-        set(value) = prefs.edit().putBoolean(SORT_CHATS_ALPHABETICALLY, value).apply()
+    /** [CHAT_SORT_NEWEST], [CHAT_SORT_A_Z] or [CHAT_SORT_Z_A]; follows the old A–Z switch until changed. */
+    var chatSortMode: Int
+        get() = prefs.getInt(
+            CHAT_SORT_MODE,
+            if (prefs.getBoolean(SORT_CHATS_ALPHABETICALLY, false)) CHAT_SORT_A_Z else CHAT_SORT_NEWEST
+        )
+        set(value) = prefs.edit().putInt(CHAT_SORT_MODE, value).apply()
 
     var infoLogSkipCodes: Boolean
         get() = prefs.getBoolean(INFO_LOG_SKIP_CODES, true)

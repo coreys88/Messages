@@ -235,6 +235,7 @@
     <!-- short menu titles -->
     <string name="menu_s_search">Search</string>
     <string name="menu_s_sort_az">Sort A–Z</string>
+    <string name="menu_s_sort_za">Sort Z–A</string>
     <string name="menu_s_scheduled">Scheduled</string>
     <string name="menu_s_saved_info">Saved info</string>
     <string name="menu_s_auto_reply">Auto reply</string>

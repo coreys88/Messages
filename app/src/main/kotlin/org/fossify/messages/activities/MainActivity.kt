@@ -11,6 +11,9 @@ import org.fossify.commons.extensions.showErrorToast
 import org.fossify.messages.extensions.updateConversationArchivedStatus
 import org.fossify.commons.extensions.notificationManager
 import org.fossify.messages.views.ChatSectionDecoration
+import org.fossify.messages.helpers.CHAT_SORT_A_Z
+import org.fossify.messages.helpers.CHAT_SORT_NEWEST
+import org.fossify.messages.helpers.CHAT_SORT_Z_A
 import org.fossify.messages.helpers.refreshConversations
 import android.annotation.SuppressLint
 import android.app.role.RoleManager
@@ -215,7 +218,8 @@ class MainActivity : SimpleActivity() {
                 R.id.auto_reply -> startActivity(Intent(this, AutoReplyActivity::class.java))
                 R.id.info_log -> startActivity(Intent(this, InfoLogActivity::class.java))
                 R.id.show_archived -> launchArchivedConversations()
-                R.id.sort_alphabetically -> toggleAlphabeticalSort()
+                R.id.sort_alphabetically -> toggleSort(CHAT_SORT_A_Z)
+                R.id.sort_reverse_alphabetically -> toggleSort(CHAT_SORT_Z_A)
                 R.id.settings -> launchSettings()
                 R.id.about -> launchAbout()
                 else -> return@setOnMenuItemClickListener false
@@ -227,12 +231,14 @@ class MainActivity : SimpleActivity() {
     private fun refreshMenuItems() {
         binding.mainMenu.requireToolbar().menu.apply {
             findItem(R.id.show_archived).isVisible = config.isArchiveAvailable
-            findItem(R.id.sort_alphabetically).isChecked = config.sortChatsAlphabetically
+            findItem(R.id.sort_alphabetically).isChecked = config.chatSortMode == CHAT_SORT_A_Z
+            findItem(R.id.sort_reverse_alphabetically).isChecked = config.chatSortMode == CHAT_SORT_Z_A
         }
     }
 
-    private fun toggleAlphabeticalSort() {
-        config.sortChatsAlphabetically = !config.sortChatsAlphabetically
+    /** Picks A–Z or Z–A; picking the one already on goes back to newest first. */
+    private fun toggleSort(mode: Int) {
+        config.chatSortMode = if (config.chatSortMode == mode) CHAT_SORT_NEWEST else mode
         refreshMenuItems()
         val current = ArrayList(getOrCreateConversationsAdapter().currentList)
         if (current.isNotEmpty()) {
@@ -465,11 +471,13 @@ class MainActivity : SimpleActivity() {
                 compareByDescending<Conversation> {
                     config.pinnedConversations.contains(it.threadId.toString())
                 }.let { pinnedFirst ->
-                    // pinned chats stay on top either way; the rest go A–Z by name or newest first
-                    if (config.sortChatsAlphabetically) {
-                        pinnedFirst.thenBy(String.CASE_INSENSITIVE_ORDER) { it.title.trim() }.thenByDescending { it.date }
-                    } else {
-                        pinnedFirst.thenByDescending { it.date }
+                    // pinned chats stay on top either way; the rest go A–Z, Z–A by name, or newest first
+                    when (config.chatSortMode) {
+                        CHAT_SORT_A_Z -> pinnedFirst.thenBy(String.CASE_INSENSITIVE_ORDER) { it.title.trim() }
+                            .thenByDescending { it.date }
+                        CHAT_SORT_Z_A -> pinnedFirst.thenByDescending(String.CASE_INSENSITIVE_ORDER) { it.title.trim() }
+                            .thenByDescending { it.date }
+                        else -> pinnedFirst.thenByDescending { it.date }
                     }
                 }
             ).toMutableList() as ArrayList<Conversation>
