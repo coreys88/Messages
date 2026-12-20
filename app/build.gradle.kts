@@ -154,4 +154,19 @@ dependencies {
     implementation(libs.bundles.room)
     ksp(libs.androidx.room.compiler)
     detektPlugins(libs.compose.detekt)
+
+    // Pulled in by other libraries, raised past versions with known security holes.
+    constraints {
+        // via ez-vcard
+        implementation("com.fasterxml.jackson.core:jackson-core:2.21.10") {
+            because("GHSA-72hv-8253-57qq, GHSA-7hhh-6rmp-j9qf, GHSA-p6pp-m3f8-5c89, GHSA-r7wm-3cxj-wff9")
+        }
+        implementation("org.freemarker:freemarker:2.3.35") { because("GHSA-27j2-h3m2-8237") }
+        implementation("org.jsoup:jsoup:1.23.2") { because("GHSA-65r4-943x-97jj, GHSA-pmhh-3w7g-xqp8") }
+        // via mmslib's okhttp 2.5.0; 1.17.6 is the last okio 1.x, same API
+        implementation("com.squareup.okio:okio:1.17.6") { because("GHSA-w33c-445m-f8w7") }
+    }
 }
+
+// assets/libraries.txt for App Guard (security checks on the phone).
+apply(from = rootProject.file("gradle/library-list.gradle"))

@@ -44,3 +44,6 @@
 -keepclassmembers,allowobfuscation class ezvcard.parameter.* extends ezvcard.parameter.MediaTypeParameter {
     <init>(java.lang.String, java.lang.String, java.lang.String);
 }
+
+# okio 1.17.6 (raised for GHSA-w33c-445m-f8w7) refers to JSR-305 annotations that are only needed at compile time.
+-dontwarn javax.annotation.Nullable
