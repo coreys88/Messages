@@ -736,7 +736,8 @@ class ThreadAdapter(
                 text = (dateTime.date * 1000L).formatDateOrTime(
                     context = context,
                     hideTimeOnOtherDays = false,
-                    showCurrentYear = true
+                    showCurrentYear = true,
+                    hideTodaysDate = false
                 )
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
             }
