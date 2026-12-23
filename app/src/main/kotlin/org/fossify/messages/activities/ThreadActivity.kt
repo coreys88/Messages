@@ -304,8 +304,13 @@ class ThreadActivity : SimpleActivity() {
             val smsDraft = getSmsDraft(threadId)
             if (smsDraft.isNotEmpty()) {
                 runOnUiThread {
-                    binding.messageHolder.threadTypeMessage.setText(smsDraft)
-                    binding.messageHolder.threadTypeMessage.setSelection(smsDraft.length)
+                    // Only fill an empty box: coming back from another app's popup (a dictionary's
+                    // "Replace", a translator) the box already holds newer text than the saved draft.
+                    val field = binding.messageHolder.threadTypeMessage
+                    if (field.text.isNullOrEmpty()) {
+                        field.setText(smsDraft)
+                        field.setSelection(smsDraft.length)
+                    }
                 }
             }
 
