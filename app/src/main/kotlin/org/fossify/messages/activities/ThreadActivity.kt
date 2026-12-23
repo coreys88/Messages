@@ -1688,6 +1688,8 @@ class ThreadActivity : SimpleActivity() {
             sendDelayProgress.progressBackgroundTintList = android.content.res.ColorStateList.valueOf(SEND_DELAY_BAR_COLOR.adjustAlpha(0.2f))
             sendDelayUndo.setTextColor(SEND_DELAY_BAR_COLOR)
             sendDelayUndo.setOnClickListener { cancelDelayedSend() }
+            // A tap anywhere on the bar (recipient, progress, countdown) undoes the send too.
+            sendDelayHolder.setOnClickListener { cancelDelayedSend() }
         }
 
         // The timer decides when to send; the bar is redrawn on every screen frame so it moves smoothly.
