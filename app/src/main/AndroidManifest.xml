@@ -31,6 +31,11 @@
         <package android:name="me.proton.android.drive" />
         <package android:name="org.fossify.contacts.debug" />
         <package android:name="org.fossify.contacts" />
+        <!-- Lets the text selection menu offer other apps' actions (look up, translate...). -->
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT" />
+            <data android:mimeType="text/plain" />
+        </intent>
     </queries>
 
     <uses-feature android:name="android.hardware.telephony" />
