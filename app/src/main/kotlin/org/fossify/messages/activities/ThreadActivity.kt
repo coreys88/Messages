@@ -1666,6 +1666,30 @@ class ThreadActivity : SimpleActivity() {
     private val delayHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private var delayedSendTick: Runnable? = null
 
+    /** Set while a touch that undid a waiting send is still on the screen: the rest of it is swallowed. */
+    private var swallowingUndoTouch = false
+
+    /**
+     * While a message is waiting to send, any touch on the screen (a tap or a scroll) undoes it. The
+     * keyboard is its own window, so typing never gets here. The touch itself is swallowed: nothing
+     * under the finger is pressed or scrolled.
+     */
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN && delayedSendTick != null) {
+            cancelDelayedSend()
+            swallowingUndoTouch = true
+            return true
+        }
+        if (swallowingUndoTouch) {
+            val action = ev.actionMasked
+            if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
+                swallowingUndoTouch = false
+            }
+            return true
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
     private fun startDelayedSend(delaySeconds: Int) {
         if (delayedSendTick != null) return
         val startedAt = android.os.SystemClock.uptimeMillis()
@@ -1688,8 +1712,6 @@ class ThreadActivity : SimpleActivity() {
             sendDelayProgress.progressBackgroundTintList = android.content.res.ColorStateList.valueOf(SEND_DELAY_BAR_COLOR.adjustAlpha(0.2f))
             sendDelayUndo.setTextColor(SEND_DELAY_BAR_COLOR)
             sendDelayUndo.setOnClickListener { cancelDelayedSend() }
-            // A tap anywhere on the bar (recipient, progress, countdown) undoes the send too.
-            sendDelayHolder.setOnClickListener { cancelDelayedSend() }
         }
 
         // The timer decides when to send; the bar is redrawn on every screen frame so it moves smoothly.
