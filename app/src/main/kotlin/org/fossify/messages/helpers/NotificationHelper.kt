@@ -26,7 +26,6 @@ import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.fossify.messages.receivers.DeleteSmsReceiver
 import org.fossify.messages.receivers.DirectReplyReceiver
 import org.fossify.messages.receivers.MarkAsReadReceiver
-import org.fossify.messages.services.ReadAloudService
 
 class NotificationHelper(private val context: Context) {
 
@@ -181,37 +180,12 @@ class NotificationHelper(private val context: Context) {
             builder.addAction(replyAction)
         }
 
-        // Verification texts already use a button for "Copy code", so Read aloud takes Mark as read's place.
-        if (verificationCode == null || !context.config.readAloudButton) {
-            builder.addAction(
-                org.fossify.commons.R.drawable.ic_check_vector,
-                context.getString(R.string.mark_as_read),
-                markAsReadPendingIntent
-            )
-        }
-        builder.setChannelId(notificationChannelId)
-
-        // "Read aloud": speaks the message with the offline voice, without unlocking the phone.
-        if (context.config.readAloudButton) {
-            val readAloudIntent = Intent(context, ReadAloudService::class.java).apply {
-                action = ReadAloudService.ACTION_SPEAK
-                putExtra(ReadAloudService.EXTRA_SENDER, sender ?: address)
-                putExtra(ReadAloudService.EXTRA_BODY, body)
-            }
-            val readAloudPendingIntent = PendingIntent.getForegroundService(
-                context,
-                notificationId + 104729,
-                readAloudIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            builder.addAction(
-                NotificationCompat.Action.Builder(
-                    R.drawable.ic_messenger,
-                    context.getString(R.string.read_aloud),
-                    readAloudPendingIntent
-                ).setAuthenticationRequired(false).build()
-            )
-        }
+        builder.addAction(
+            org.fossify.commons.R.drawable.ic_check_vector,
+            context.getString(R.string.mark_as_read),
+            markAsReadPendingIntent
+        )
+            .setChannelId(notificationChannelId)
         if (isNoReplySms) {
             builder.addAction(
                 org.fossify.commons.R.drawable.ic_delete_vector,

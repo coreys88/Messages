@@ -10,8 +10,6 @@
     <uses-permission android:name="android.permission.RECEIVE_MMS" />
     <uses-permission android:name="android.provider.Telephony.SMS_RECEIVED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
@@ -30,10 +28,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <queries>
-        <!-- lets Read aloud find the phone's text-to-speech engine -->
-        <intent>
-            <action android:name="android.intent.action.TTS_SERVICE" />
-        </intent>
         <package android:name="me.proton.android.drive" />
         <package android:name="org.fossify.contacts.debug" />
         <package android:name="org.fossify.contacts" />
@@ -250,24 +244,6 @@
         </service>
 
         <service android:name="com.android.mms.transaction.TransactionService" />
-
-        <service
-            android:name=".services.ReadAloudService"
-            android:exported="false"
-            android:foregroundServiceType="mediaPlayback" />
-
-        <service
-            android:name=".services.VolumeKeyService"
-            android:exported="false"
-            android:label="@string/read_aloud_volume_service_name"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/volume_key_service" />
-        </service>
 
         <receiver android:name=".receivers.SmsStatusSentReceiver" />
 
