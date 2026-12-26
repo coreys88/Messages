@@ -157,6 +157,7 @@ import org.fossify.messages.extensions.updateConversationArchivedStatus
 import org.fossify.messages.extensions.updateLastConversationMessage
 import org.fossify.messages.extensions.updateScheduledMessagesThreadId
 import org.fossify.messages.helpers.Graphite
+import org.fossify.messages.helpers.Graphite.outlined
 import org.fossify.messages.helpers.AudioPlayerManager
 import org.fossify.messages.helpers.CAPTURE_AUDIO_INTENT
 import org.fossify.messages.helpers.CAPTURE_PHOTO_INTENT
@@ -898,7 +899,16 @@ class ThreadActivity : SimpleActivity() {
             threadSendMessage.compoundDrawables.forEach {
                 it?.applyColorFilter(textColor)
             }
-            threadTypeMessage.background?.mutate()?.applyColorFilter(Graphite.raised(this@ThreadActivity))
+            if (Graphite.isYellowOnBlack(this@ThreadActivity)) {
+                // The composer: black with an outline, like the keyboard's keys.
+                threadTypeMessage.background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(getProperBackgroundColor())
+                    cornerRadius = Graphite.dp(this@ThreadActivity, 24f)
+                    outlined(this@ThreadActivity)
+                }
+            } else {
+                threadTypeMessage.background?.mutate()?.applyColorFilter(Graphite.raised(this@ThreadActivity))
+            }
 
             confirmManageContacts.applyColorFilter(textColor)
             threadAddAttachment.applyColorFilter(textColor)
@@ -907,7 +917,8 @@ class ThreadActivity : SimpleActivity() {
                 android.content.res.ColorStateList.valueOf(textColor.adjustAlpha(0.2f)),
                 android.graphics.drawable.GradientDrawable().apply {
                     shape = android.graphics.drawable.GradientDrawable.OVAL
-                    setColor(Graphite.raised(this@ThreadActivity))
+                    setColor(Graphite.field(this@ThreadActivity))
+                    outlined(this@ThreadActivity)
                 },
                 null
             )
@@ -1700,17 +1711,17 @@ class ThreadActivity : SimpleActivity() {
             sendDelayHolder.background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(Graphite.surface(this@ThreadActivity))
                 cornerRadius = Graphite.dp(this@ThreadActivity, 18f)
-                setStroke(Graphite.dp(this@ThreadActivity, 1f).toInt(), SEND_DELAY_BAR_COLOR.adjustAlpha(0.3f))
+                setStroke(Graphite.dp(this@ThreadActivity, 1f).toInt(), sendDelayBarColor.adjustAlpha(0.3f))
             }
-            sendDelayLabel.setTextColor(SEND_DELAY_BAR_COLOR)
+            sendDelayLabel.setTextColor(sendDelayBarColor)
             val recipient = binding.threadToolbar.title?.toString().orEmpty()
             sendDelayRecipient.beVisibleIf(recipient.isNotEmpty())
             sendDelayRecipient.text = getString(R.string.sending_to, recipient)
-            sendDelayRecipient.setTextColor(SEND_DELAY_BAR_COLOR)
-            val yellow = android.content.res.ColorStateList.valueOf(SEND_DELAY_BAR_COLOR)
+            sendDelayRecipient.setTextColor(sendDelayBarColor)
+            val yellow = android.content.res.ColorStateList.valueOf(sendDelayBarColor)
             sendDelayProgress.progressTintList = yellow
-            sendDelayProgress.progressBackgroundTintList = android.content.res.ColorStateList.valueOf(SEND_DELAY_BAR_COLOR.adjustAlpha(0.2f))
-            sendDelayUndo.setTextColor(SEND_DELAY_BAR_COLOR)
+            sendDelayProgress.progressBackgroundTintList = android.content.res.ColorStateList.valueOf(sendDelayBarColor.adjustAlpha(0.2f))
+            sendDelayUndo.setTextColor(sendDelayBarColor)
             sendDelayUndo.setOnClickListener { cancelDelayedSend() }
         }
 
@@ -1740,7 +1751,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private val DELAY_PROGRESS_STEPS = 10_000
-    private val SEND_DELAY_BAR_COLOR = Graphite.ACCENT // yellow: bar and text of the send-delay bar
+    private val sendDelayBarColor get() = Graphite.accent(this) // yellow: bar and text of the send-delay bar
 
     private fun finishDelayedSend() {
         delayedSendTick?.let { delayHandler.removeCallbacks(it) }

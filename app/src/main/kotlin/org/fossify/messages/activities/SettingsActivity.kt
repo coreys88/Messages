@@ -45,6 +45,9 @@ import org.fossify.messages.helpers.FILE_SIZE_2_MB
 import org.fossify.messages.helpers.FILE_SIZE_300_KB
 import org.fossify.messages.helpers.FILE_SIZE_600_KB
 import org.fossify.messages.helpers.FILE_SIZE_NONE
+import org.fossify.messages.helpers.APP_THEME_GRAPHITE
+import org.fossify.messages.helpers.APP_THEME_YELLOW_ON_BLACK
+import org.fossify.messages.helpers.Graphite
 import org.fossify.messages.helpers.LOCK_SCREEN_NOTHING
 import org.fossify.messages.helpers.LOCK_SCREEN_SENDER
 import org.fossify.messages.helpers.LOCK_SCREEN_SENDER_MESSAGE
@@ -101,6 +104,7 @@ class SettingsActivity : SimpleActivity() {
         setupTopAppBar(binding.settingsAppbar, NavigationIcon.Arrow)
 
         setupCustomizeColors()
+        setupAppTheme()
         setupCustomizeNotifications()
         setupUseEnglish()
         setupLanguage()
@@ -173,6 +177,25 @@ class SettingsActivity : SimpleActivity() {
     private fun setupCustomizeColors() = binding.apply {
         settingsColorCustomizationHolder.setOnClickListener {
             startCustomizationActivity()
+        }
+    }
+
+    private fun setupAppTheme() = binding.apply {
+        fun name(theme: Int) = getString(
+            if (theme == APP_THEME_YELLOW_ON_BLACK) R.string.app_theme_yellow_on_black else R.string.app_theme_graphite
+        )
+        settingsAppTheme.text = name(config.appTheme)
+        settingsAppThemeHolder.setOnClickListener {
+            val items = arrayListOf(
+                RadioItem(APP_THEME_GRAPHITE, getString(R.string.app_theme_graphite)),
+                RadioItem(APP_THEME_YELLOW_ON_BLACK, getString(R.string.app_theme_yellow_on_black)),
+            )
+            RadioGroupDialog(this@SettingsActivity, items, config.appTheme) {
+                Graphite.applyTheme(this@SettingsActivity, it as Int)
+                settingsAppTheme.text = name(it)
+                refreshConversations()
+                recreate()
+            }
         }
     }
 

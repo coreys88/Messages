@@ -24,6 +24,7 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.helpers.Graphite
+import org.fossify.messages.helpers.Graphite.outlined
 import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getAllDrafts
@@ -149,6 +150,7 @@ abstract class BaseConversationsAdapter(
             if (isPinned) {
                 root.foreground = root.background
                 root.background = Graphite.rounded(Graphite.surface(activity), Graphite.dp(activity, 18f))
+                    .outlined(activity)
             } else {
                 root.foreground = null
             }

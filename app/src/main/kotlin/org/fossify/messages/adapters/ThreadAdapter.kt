@@ -87,6 +87,7 @@ import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.helpers.EXTRA_VCARD_URI
 import org.fossify.messages.helpers.THREAD_DATE_TIME
 import org.fossify.messages.helpers.Graphite
+import org.fossify.messages.helpers.Graphite.outlined
 import org.fossify.messages.helpers.THREAD_RECEIVED_MESSAGE
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE_ERROR
@@ -514,7 +515,7 @@ class ThreadAdapter(
         val small = Graphite.dp(activity, 6f)
         val outerTop = if (joinedAbove) small else big
         val received = message.isReceivedMessage()
-        val color = if (received) Graphite.raised(activity) else activity.getProperPrimaryColor()
+        val color = if (received) Graphite.field(activity) else activity.getProperPrimaryColor()
         // radii go top-left, top-right, bottom-right, bottom-left, two values each
         val radii = if (received) {
             floatArrayOf(outerTop, outerTop, big, big, big, big, small, small)
@@ -524,6 +525,8 @@ class ThreadAdapter(
         binding.threadMessageBody.background = android.graphics.drawable.GradientDrawable().apply {
             setColor(color)
             cornerRadii = radii
+            // In yellow on black, received bubbles are outlined like the keyboard's keys; your own are solid.
+            if (received) outlined(activity)
         }
         if (received) {
             binding.threadMessageSenderPhoto.visibility = if (joinedBelow) View.INVISIBLE else View.VISIBLE

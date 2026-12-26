@@ -262,6 +262,11 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getBoolean(GRAPHITE_THEME_APPLIED, false)
         set(value) = prefs.edit().putBoolean(GRAPHITE_THEME_APPLIED, value).apply()
 
+    /** [APP_THEME_GRAPHITE] or [APP_THEME_YELLOW_ON_BLACK]. */
+    var appTheme: Int
+        get() = prefs.getInt(APP_THEME, APP_THEME_GRAPHITE)
+        set(value) = prefs.edit().putInt(APP_THEME, value).apply()
+
     /** [CHAT_SORT_NEWEST], [CHAT_SORT_A_Z] or [CHAT_SORT_Z_A]; follows the old A–Z switch until changed. */
     var chatSortMode: Int
         get() = prefs.getInt(

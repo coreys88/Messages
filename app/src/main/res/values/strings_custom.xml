@@ -250,4 +250,7 @@
     <string name="menu_s_mark_unread">Mark unread</string>
     <string name="menu_s_block">Block</string>
     <string name="menu_s_restore">Restore all</string>
+    <string name="app_theme">Theme</string>
+    <string name="app_theme_graphite">Graphite</string>
+    <string name="app_theme_yellow_on_black">Yellow on black</string>
 </resources>
