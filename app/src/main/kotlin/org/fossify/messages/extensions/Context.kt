@@ -1081,6 +1081,8 @@ fun Context.showReceivedMessageNotification(
     }
     // remind again later if this conversation is still unread
     org.fossify.messages.helpers.UnreadReminder.schedule(this, threadId)
+    // let the headset or car play button read it aloud, if that's turned on
+    org.fossify.messages.services.ReadAloudService.onMessageReceived(this, senderName.ifBlank { address }, body)
 }
 
 fun Context.getNameFromAddress(address: String, privateCursor: Cursor?): String {

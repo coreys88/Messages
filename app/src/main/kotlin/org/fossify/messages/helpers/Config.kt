@@ -262,6 +262,16 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getBoolean(GRAPHITE_THEME_APPLIED, false)
         set(value) = prefs.edit().putBoolean(GRAPHITE_THEME_APPLIED, value).apply()
 
+    /** Shows a "Read aloud" button on new-message notifications. */
+    var readAloudButton: Boolean
+        get() = prefs.getBoolean(READ_ALOUD_BUTTON, true)
+        set(value) = prefs.edit().putBoolean(READ_ALOUD_BUTTON, value).apply()
+
+    /** Lets the headset or car play button read a new message aloud. */
+    var readAloudHeadsetButton: Boolean
+        get() = prefs.getBoolean(READ_ALOUD_HEADSET_BUTTON, false)
+        set(value) = prefs.edit().putBoolean(READ_ALOUD_HEADSET_BUTTON, value).apply()
+
     /** [APP_THEME_GRAPHITE] or [APP_THEME_YELLOW_ON_BLACK]. */
     var appTheme: Int
         get() = prefs.getInt(APP_THEME, APP_THEME_GRAPHITE)

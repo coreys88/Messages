@@ -26,6 +26,7 @@ import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.fossify.messages.receivers.DeleteSmsReceiver
 import org.fossify.messages.receivers.DirectReplyReceiver
 import org.fossify.messages.receivers.MarkAsReadReceiver
+import org.fossify.messages.services.ReadAloudService
 
 class NotificationHelper(private val context: Context) {
 
@@ -186,6 +187,28 @@ class NotificationHelper(private val context: Context) {
             markAsReadPendingIntent
         )
             .setChannelId(notificationChannelId)
+
+        // "Read aloud": speaks the message with the offline voice, without unlocking the phone.
+        if (context.config.readAloudButton) {
+            val readAloudIntent = Intent(context, ReadAloudService::class.java).apply {
+                action = ReadAloudService.ACTION_SPEAK
+                putExtra(ReadAloudService.EXTRA_SENDER, sender ?: address)
+                putExtra(ReadAloudService.EXTRA_BODY, body)
+            }
+            val readAloudPendingIntent = PendingIntent.getForegroundService(
+                context,
+                notificationId + 104729,
+                readAloudIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            builder.addAction(
+                NotificationCompat.Action.Builder(
+                    R.drawable.ic_messenger,
+                    context.getString(R.string.read_aloud),
+                    readAloudPendingIntent
+                ).setAuthenticationRequired(false).build()
+            )
+        }
         if (isNoReplySms) {
             builder.addAction(
                 org.fossify.commons.R.drawable.ic_delete_vector,

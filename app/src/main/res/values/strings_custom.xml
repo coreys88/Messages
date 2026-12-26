@@ -253,4 +253,9 @@
     <string name="app_theme">Theme</string>
     <string name="app_theme_graphite">Graphite</string>
     <string name="app_theme_yellow_on_black">Yellow on black</string>
+    <string name="read_aloud">Read aloud</string>
+    <string name="read_aloud_spoken">Message from %1$s. %2$s</string>
+    <string name="read_aloud_no_voice">No text-to-speech voice is installed. Install an offline voice such as RHVoice from F-Droid.</string>
+    <string name="read_aloud_button_setting">Show a Read aloud button on message notifications</string>
+    <string name="read_aloud_headset_setting">Read new messages with the headset or car play button</string>
 </resources>

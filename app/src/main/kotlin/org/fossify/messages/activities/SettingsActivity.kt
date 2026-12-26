@@ -119,6 +119,7 @@ class SettingsActivity : SimpleActivity() {
         setupInfoLog()
         setupBackup()
         setupCopyCode()
+        setupReadAloud()
         setupSendOnEnter()
         setupEnableDeliveryReports()
         setupSendLongMessageAsMMS()
@@ -334,6 +335,19 @@ class SettingsActivity : SimpleActivity() {
         }
         settingsBackupHolder.setOnClickListener {
             startActivity(Intent(this@SettingsActivity, BackupActivity::class.java))
+        }
+    }
+
+    private fun setupReadAloud() = binding.apply {
+        settingsReadAloudButton.isChecked = config.readAloudButton
+        settingsReadAloudButtonHolder.setOnClickListener {
+            settingsReadAloudButton.toggle()
+            config.readAloudButton = settingsReadAloudButton.isChecked
+        }
+        settingsReadAloudHeadset.isChecked = config.readAloudHeadsetButton
+        settingsReadAloudHeadsetHolder.setOnClickListener {
+            settingsReadAloudHeadset.toggle()
+            config.readAloudHeadsetButton = settingsReadAloudHeadset.isChecked
         }
     }
 
