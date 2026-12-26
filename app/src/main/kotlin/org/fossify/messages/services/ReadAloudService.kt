@@ -131,12 +131,33 @@ class ReadAloudService : Service() {
         }
         pendingText = text
         if (engine != null) return // still starting up
-        tts = TextToSpeech(applicationContext) { status ->
-            val t = tts ?: return@TextToSpeech
+        handler.removeCallbacks(giveUp)
+        handler.postDelayed(giveUp, 60_000)
+        // Android may answer before the constructor returns, so handle the answer on the next loop.
+        tts = TextToSpeech(applicationContext) { status -> handler.post { onTtsReady(status) } }
+    }
+
+    /** Never stay stuck: if the voice hasn't started within a minute, stop (a long message still finishes). */
+    private val giveUp: Runnable = object : Runnable {
+        override fun run() {
+            if (tts?.isSpeaking == true) {
+                handler.postDelayed(this, 60_000)
+                return
+            }
+            pendingText = null
+            armedText = null
+            stopSelf()
+        }
+    }
+
+    private fun onTtsReady(status: Int) {
+        run {
+            val t = tts ?: return
             if (status != TextToSpeech.SUCCESS || t.engines.isEmpty()) {
                 Toast.makeText(this, R.string.read_aloud_no_voice, Toast.LENGTH_LONG).show()
+                pendingText = null
                 stopSelf()
-                return@TextToSpeech
+                return
             }
             ttsReady = true
             t.setAudioAttributes(speechAttributes)
@@ -174,7 +195,10 @@ class ReadAloudService : Service() {
     }
 
     private fun finishIfIdle() {
-        if (armedText == null && !isSpeaking()) stopSelf()
+        if (armedText == null && !isSpeaking()) {
+            handler.removeCallbacks(giveUp)
+            stopSelf()
+        }
     }
 
     // --- Headset / car play button ---

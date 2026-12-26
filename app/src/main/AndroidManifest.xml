@@ -30,6 +30,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <queries>
+        <!-- lets Read aloud find the phone's text-to-speech engine -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
         <package android:name="me.proton.android.drive" />
         <package android:name="org.fossify.contacts.debug" />
         <package android:name="org.fossify.contacts" />
