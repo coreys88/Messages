@@ -181,12 +181,15 @@ class NotificationHelper(private val context: Context) {
             builder.addAction(replyAction)
         }
 
-        builder.addAction(
-            org.fossify.commons.R.drawable.ic_check_vector,
-            context.getString(R.string.mark_as_read),
-            markAsReadPendingIntent
-        )
-            .setChannelId(notificationChannelId)
+        // Verification texts already use a button for "Copy code", so Read aloud takes Mark as read's place.
+        if (verificationCode == null || !context.config.readAloudButton) {
+            builder.addAction(
+                org.fossify.commons.R.drawable.ic_check_vector,
+                context.getString(R.string.mark_as_read),
+                markAsReadPendingIntent
+            )
+        }
+        builder.setChannelId(notificationChannelId)
 
         // "Read aloud": speaks the message with the offline voice, without unlocking the phone.
         if (context.config.readAloudButton) {
