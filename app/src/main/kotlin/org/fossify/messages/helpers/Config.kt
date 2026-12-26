@@ -272,6 +272,24 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getBoolean(READ_ALOUD_HEADSET_BUTTON, false)
         set(value) = prefs.edit().putBoolean(READ_ALOUD_HEADSET_BUTTON, value).apply()
 
+    /** Holding volume up for 2 seconds reads the latest text (needs the accessibility service on). */
+    var readAloudVolumeHold: Boolean
+        get() = prefs.getBoolean(READ_ALOUD_VOLUME_HOLD, false)
+        set(value) = prefs.edit().putBoolean(READ_ALOUD_VOLUME_HOLD, value).apply()
+
+    /** The latest text, kept briefly for the volume key; cleared once read. */
+    var readAloudLastSender: String
+        get() = prefs.getString(READ_ALOUD_LAST_SENDER, "")!!
+        set(value) = prefs.edit().putString(READ_ALOUD_LAST_SENDER, value).apply()
+
+    var readAloudLastBody: String
+        get() = prefs.getString(READ_ALOUD_LAST_BODY, "")!!
+        set(value) = prefs.edit().putString(READ_ALOUD_LAST_BODY, value).apply()
+
+    var readAloudLastTime: Long
+        get() = prefs.getLong(READ_ALOUD_LAST_TIME, 0L)
+        set(value) = prefs.edit().putLong(READ_ALOUD_LAST_TIME, value).apply()
+
     /** [APP_THEME_GRAPHITE] or [APP_THEME_YELLOW_ON_BLACK]. */
     var appTheme: Int
         get() = prefs.getInt(APP_THEME, APP_THEME_GRAPHITE)

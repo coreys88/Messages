@@ -47,6 +47,11 @@ class ReadAloudService : Service() {
         /** Called for each new message: gets the headset button ready if the setting is on. */
         fun onMessageReceived(context: Context, sender: String, body: String) {
             val config = context.config
+            if (config.readAloudVolumeHold) {
+                config.readAloudLastSender = sender
+                config.readAloudLastBody = body
+                config.readAloudLastTime = System.currentTimeMillis()
+            }
             if (!config.readAloudHeadsetButton) return
             val audio = context.getSystemService(AUDIO_SERVICE) as AudioManager
             if (audio.isMusicActive || !hasHeadsetOrCar(audio)) return

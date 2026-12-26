@@ -349,6 +349,22 @@ class SettingsActivity : SimpleActivity() {
             settingsReadAloudHeadset.toggle()
             config.readAloudHeadsetButton = settingsReadAloudHeadset.isChecked
         }
+        settingsReadAloudVolume.isChecked = config.readAloudVolumeHold
+        settingsReadAloudVolumeHolder.setOnClickListener {
+            settingsReadAloudVolume.toggle()
+            config.readAloudVolumeHold = settingsReadAloudVolume.isChecked
+            if (settingsReadAloudVolume.isChecked && !isVolumeKeyServiceOn()) {
+                android.widget.Toast.makeText(this@SettingsActivity, R.string.read_aloud_volume_turn_on, android.widget.Toast.LENGTH_LONG).show()
+                startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+        }
+    }
+
+    private fun isVolumeKeyServiceOn(): Boolean {
+        val enabled = android.provider.Settings.Secure.getString(
+            contentResolver, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        ) ?: return false
+        return enabled.contains("$packageName/org.fossify.messages.services.VolumeKeyService")
     }
 
     private fun setupCopyCode() = binding.apply {

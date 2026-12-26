@@ -258,4 +258,8 @@
     <string name="read_aloud_no_voice">No text-to-speech voice is installed. Install an offline voice such as RHVoice from F-Droid.</string>
     <string name="read_aloud_button_setting">Show a Read aloud button on message notifications</string>
     <string name="read_aloud_headset_setting">Read new messages with the headset or car play button</string>
+    <string name="read_aloud_volume_setting">Hold volume up for 2 seconds to read a new text (for 2 minutes after it arrives)</string>
+    <string name="read_aloud_volume_service_name">Messages+ volume key</string>
+    <string name="read_aloud_volume_description">Lets you hold volume up for 2 seconds to hear a text that arrived in the last 2 minutes. It only watches the volume up key, and only during those 2 minutes; it reads nothing on your screen.</string>
+    <string name="read_aloud_volume_turn_on">Turn on Messages+ volume key here</string>
 </resources>
